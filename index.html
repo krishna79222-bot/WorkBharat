@@ -50,7 +50,7 @@
     .blood-box p { margin: 0; font-size: 13px; color: #fee2e2; }
     .blood-count { background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 12px 0; }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; max-width: 100%; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; max-width: 100%; -webkit-overflow-scrolling: touch; }
     .chip { padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink); white-space: nowrap; font-weight: 600; font-size: 13px; }
     .chip.active { background: var(--gold); color: #0f172a; border-color: var(--gold); }
     .chip.blood-chip.active { background: var(--red); border-color: var(--red); color: #fff; }
@@ -85,7 +85,7 @@
   <header>
     <div class="wrap">
       <div class="brand-row">
-        <div class="tag">Telangana & AP • District + Area Directory</div>
+        <div class="tag">Boduppal • Hyderabad • Verified Directory</div>
         <div class="kk-badge">KK<br/>Creations</div>
       </div>
       <h1>WorkBharat — వర్క్ భారత్</h1>
@@ -152,7 +152,9 @@
             <option value="Self Drive Cars">Self Drive Cars</option>
             <option value="False Ceiling">False Ceiling</option>
             <option value="Mechanic">Mechanic</option>
+            <option value="Real Estate">Real Estate</option>
             <option value="Blood Donor">Blood Donor (మీకు ఇష్టమైతేనే)</option>
+            <option value="Daily Helper">Daily Helper (వర్క్ కావాల్సిన వారు)</option>
             <option value="Others">Others (ఇతర సేవలు)</option>
           </select>
           <select name="district" id="districtSelect">
@@ -206,10 +208,14 @@
   </main>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw14Ks6XeSkUFxRekMi8EO6OnuR3nTU1xwp7jGX2bZ8zVK69IEZ-uAoThmy13XVv2J0/exec';
-    const STORAGE_KEY = 'workbharat_records_v6';
+    const STORAGE_KEY = 'workbharat_records_v7';
     const THEME_KEY = 'workbharat_theme';
     const OWNER_PIN = '2026';
-    const CATEGORIES = ['All','Tiles & Granite','Painter','Electrician','Plumber','Car Drivers','Self Drive Cars','False Ceiling','Mechanic','Blood Donor','Others'];
+    const CATEGORIES = [
+      'All','Tiles & Granite','Painter','Electrician','Plumber',
+      'Car Drivers','Self Drive Cars','False Ceiling','Mechanic',
+      'Real Estate','Blood Donor','Daily Helper','Others'
+    ];
     const DISTRICT_AREAS = {
       'Hyderabad': ['boduppal','uppal','mallapur','peerzadiguda','secunderabad','lb nagar','hyderabad'],
       'Medchal-Malkajgiri': ['boduppal','uppal','medchal','malkajgiri','ghatkesar','alwal'],
@@ -221,8 +227,10 @@
     };
     const SAMPLE_DATA = [
       { Name:'Krishna Tiles & Granite', Category:'Tiles & Granite', District:'Hyderabad', Phone:'9848000001', Area:'Boduppal', Rating:'5', Verified:'Yes', ReferralCount:5, RewardStatus:'Active', Notes:'Tan Brown Granite, Marble Risers', VideoLink:'' },
+      { Name:'KK Real Estate Advisory', Category:'Real Estate', District:'Hyderabad', Phone:'9848000010', Area:'Boduppal', Rating:'5', Verified:'Yes', ReferralCount:4, RewardStatus:'Active', Notes:'Open Plots & Building Consultancy', VideoLink:'' },
       { Name:'Ravi Car Driver', Category:'Car Drivers', District:'Warangal', Phone:'9848000006', Area:'Narsampet', Rating:'5', Verified:'Yes', ReferralCount:2, RewardStatus:'Pending', Notes:'Highway & City Driving', VideoLink:'' },
-      { Name:'Ramesh Donor', Category:'Blood Donor', District:'Warangal', Phone:'9848000002', Area:'Warangal', Rating:'5', Verified:'Yes', ReferralCount:3, RewardStatus:'Verified', Notes:'Blood Group: O+ (Voluntary)', VideoLink:'' }
+      { Name:'Ramesh Donor', Category:'Blood Donor', District:'Warangal', Phone:'9848000002', Area:'Warangal', Rating:'5', Verified:'Yes', ReferralCount:3, RewardStatus:'Verified', Notes:'Blood Group: O+ (Voluntary)', VideoLink:'' },
+      { Name:' Raju Daily Helper', Category:'Daily Helper', District:'Hyderabad', Phone:'9848000011', Area:'Mallapur', Rating:'4', Verified:'Yes', ReferralCount:1, RewardStatus:'Pending', Notes:'Available for Daily Work', VideoLink:'' }
     ];
     let activeCategory = 'All', records = [...SAMPLE_DATA], deferredPrompt;
     function applyTheme(mode) {
@@ -317,7 +325,7 @@
       document.getElementById('formStatus').textContent = 'యాడ్ అయింది!'; e.target.reset();
       try { await fetch(API_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(f) }); } catch(_){}
     });
-    const getShareUrl = () => 'https://krishna79222-bot.github.io/WorkBharat/?v=9';
+    const getShareUrl = () => 'https://krishna79222-bot.github.io/WorkBharat/?v=10';
     function copyLink() { navigator.clipboard?.writeText(getShareUrl()); alert('లింక్ కాపీ అయింది!'); }
     function shareApp() { const u = getShareUrl(); navigator.share ? navigator.share({title:'WorkBharat',url:u}).catch(()=>{}) : window.open(`https://wa.me/?text=${encodeURIComponent(u)}`,'_blank'); }
     function toggleOwner() { document.getElementById('ownerPanel').classList.toggle('hidden'); }
@@ -334,8 +342,3 @@
   </script>
 </body>
 </html>
-
-    
-     
-
-
