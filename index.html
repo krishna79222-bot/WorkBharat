@@ -221,7 +221,18 @@
       'All','Tiles & Granite','Painter','Electrician','Plumber',
       'Car Drivers','Self Drive Cars','False Ceiling','Mechanic',
       'Real Estate','Blood Donor','Daily Helper','Others'
-    ];
+    ];<div class="search-controls">
+  <div class="row" style="width:100%; gap:6px;">
+    <button type="button" id="stateAllBtn" class="chip active" onclick="setStateFilter('All')">All States</button>
+    <button type="button" id="stateTsBtn" class="chip" onclick="setStateFilter('Telangana')">తెలంగాణ (TS)</button>
+    <button type="button" id="stateApBtn" class="chip" onclick="setStateFilter('Andhra Pradesh')">ఆంధ్రప్రదేశ్ (AP)</button>
+  </div>
+  <select id="districtFilter" class="district-select" onchange="renderCards()">
+    <option value="All">All Districts (అన్ని జిల్లాలు)</option>
+  </select>
+  <input id="searchInput" class="search-box" placeholder="డిస్ట్రిక్ట్, ఏరియా లేదా పేరు సెర్చ్..." oninput="renderCards()" />
+</div>
+
     const DISTRICT_AREAS = {
       'Hyderabad': ['boduppal','uppal','mallapur','peerzadiguda','secunderabad','lb nagar','hyderabad'],
       'Medchal-Malkajgiri': ['boduppal','uppal','medchal','malkajgiri','ghatkesar','alwal'],
