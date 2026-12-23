@@ -232,6 +232,55 @@
   </select>
   <input id="searchInput" class="search-box" placeholder="డిస్ట్రిక్ట్, ఏరియా లేదా పేరు సెర్చ్..." oninput="renderCards()" />
 </div>
+const STATE_DISTRICTS = {
+  'Telangana': [
+    'Adilabad', 'Bhadradri Kothagudem', 'Hanumakonda', 'Hyderabad', 'Jagtial',
+    'Jangaon', 'Jayashankar Bhupalpally', 'Jogulamba Gadwal', 'Kamareddy',
+    'Karimnagar', 'Khammam', 'Kumuram Bheem', 'Mahabubabad', 'Mahabubnagar',
+    'Mancherial', 'Medak', 'Medchal-Malkajgiri', 'Mulugu', 'Nagarkurnool',
+    'Nalgonda', 'Narayanpet', 'Nirmal', 'Nizamabad', 'Peddapalli',
+    'Rajanna Sircilla', 'Rangareddy', 'Sangareddy', 'Siddipet', 'Suryapet',
+    'Vikarabad', 'Wanaparthy', 'Warangal', 'Yadadri Bhuvanagiri'
+  ],
+  'Andhra Pradesh': [
+    'Alluri Sitharama Raju', 'Anakapalli', 'Ananthapuramu', 'Annamayya',
+    'Bapatla', 'Chittoor', 'Dr. B.R. Ambedkar Konaseema', 'East Godavari',
+    'Eluru', 'Guntur', 'Kakinada', 'Krishna', 'Kurnool', 'Nandyal', 'NTR',
+    'Palnadu', 'Parvathipuram Manyam', 'Prakasam', 'SPSR Nellore',
+    'Sri Sathya Sai', 'Srikakulam', 'Tirupati', 'Visakhapatnam',
+    'Vizianagaram', 'West Godavari', 'YSR Kadapa'
+  ]
+};
+let activeState = 'All';
+function populateDistrictDropdowns() {
+  const filterSel = document.getElementById('districtFilter');
+  const formSel = document.getElementById('districtSelect');
+  const list = activeState === 'All'
+    ? [...STATE_DISTRICTS['Telangana'], ...STATE_DISTRICTS['Andhra Pradesh']]
+    : (STATE_DISTRICTS[activeState] || []);
+  if (filterSel) {
+    const prev = filterSel.value;
+    filterSel.innerHTML = `<option value="All">All Districts (${list.length})</option>` +
+      list.map(d => `<option value="${d}">${d}</option>`).join('');
+    filterSel.value = list.includes(prev) ? prev : 'All';
+  }
+  if (formSel) {
+    formSel.innerHTML = `<option value="">డిస్ట్రిక్ట్ ఎంచుకోండి</option>` +
+      `<optgroup label="Telangana">` +
+      STATE_DISTRICTS['Telangana'].map(d => `<option value="${d}">${d}</option>`).join('') +
+      `</optgroup><optgroup label="Andhra Pradesh">` +
+      STATE_DISTRICTS['Andhra Pradesh'].map(d => `<option value="${d}">${d}</option>`).join('') +
+      `</optgroup>`;
+  }
+}
+function setStateFilter(state) {
+  activeState = state;
+  document.getElementById('stateAllBtn')?.classList.toggle('active', state === 'All');
+  document.getElementById('stateTsBtn')?.classList.toggle('active', state === 'Telangana');
+  document.getElementById('stateApBtn')?.classList.toggle('active', state === 'Andhra Pradesh');
+  populateDistrictDropdowns();
+  renderCards();
+}
 
     const DISTRICT_AREAS = {
       'Hyderabad': ['boduppal','uppal','mallapur','peerzadiguda','secunderabad','lb nagar','hyderabad'],
@@ -293,11 +342,16 @@
       const dSel = document.getElementById('districtFilter').value || 'All';
       const list = records.filter(r => {
         const cat = String(r.Category||'');
-        const dist = detectDistrict(r);
+        const dist = detectDistrict(r);        const recState = STATE_DISTRICTS['Telangana'].includes(dist) ? 'Telangana'
+          : (STATE_DISTRICTS['Andhra Pradesh'].includes(dist) ? 'Andhra Pradesh' : 'Other');
+        const stateOk = activeState === 'All' || recState === activeState;
+
         const aliases = [...(DISTRICT_AREAS[dSel]||[]), dSel.toLowerCase()];
         const dOk = dSel==='All' || dist===dSel || aliases.some(a => `${r.Area||''} ${r.Notes||''}`.toLowerCase().includes(a));
         const qOk = !q || `${r.Name||''} ${r.Area||''} ${cat} ${r.Notes||''} ${dist}`.toLowerCase().includes(q);
-        return (activeCategory==='All' || cat.toLowerCase()===activeCategory.toLowerCase()) && dOk && qOk;
+        return (activeCategory==='All' || cat.toLowerCase()===activeCategory.toLowerCase()) && stateOk && dOk && qOk;
+
+
       });
       document.getElementById('cards').innerHTML = list.length ? list.map(r => {
         const ph = String(r.Phone||'').replace(/\D/g,'');
