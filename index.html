@@ -1,286 +1,145 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="te">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>WorkBharat — వర్క్ భారత్</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
   <style>
-    :root {
-      --bg: #0b1220; --card: #111827; --ink: #f8fafc; --muted: #cbd5e1;
-      --slate: #0f172a; --slate-2: #1e293b; --gold: #d97706; --gold-soft: rgba(245,158,11,0.18);
-      --red: #dc2626; --red-dark: #991b1b; --red-soft: rgba(220,38,38,0.16);
-      --green: #15803d; --line: #334155; --input-bg: #0f172a;
-    }
-    body.light-mode {
-      --bg: #f4f5f7; --card: #ffffff; --ink: #0f172a; --muted: #475569;
-      --slate: #0f172a; --slate-2: #1e293b; --gold: #d97706; --gold-soft: #fef3c7;
-      --red: #dc2626; --red-dark: #991b1b; --red-soft: #fef2f2;
-      --green: #15803d; --line: #cbd5e1; --input-bg: #ffffff;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); transition: background 0.2s, color 0.2s; }
-    header { background: linear-gradient(135deg, var(--slate), var(--slate-2)); color: #fff; padding: 20px 16px; border-bottom: 3px solid var(--gold); }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
-    header .wrap { padding: 0; }
-    .brand-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .tag { display: inline-block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #fcd34d; border: 1px solid rgba(252,211,77,0.4); padding: 4px 10px; border-radius: 999px; }
-    .kk-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 58px; height: 58px; border-radius: 50%; text-align: center;
-      background: radial-gradient(circle at 30% 30%, #fde68a, #d97706);
-      color: #0f172a; font-size: 10px; font-weight: 900; line-height: 1.1;
-      border: 2px solid #fef3c7; box-shadow: 0 4px 14px rgba(217,119,6,0.4);
-    }
-    .re-pill {
-      background: #fef3c7; color: #78350f; border: 2px solid #f59e0b;
-      border-radius: 999px; padding: 9px 15px; font-weight: 800; font-size: 13px;
-      box-shadow: 0 2px 10px rgba(245,158,11,0.28);
-    }
-    h1 { margin: 0 0 4px; font-size: 25px; font-weight: 700; }
-    .byline { margin: 0 0 8px; font-size: 13px; color: #fcd34d; font-weight: 600; }
-    .sub { margin: 0 0 12px; color: #cbd5e1; font-size: 14px; }
-    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); padding: 8px 12px; border-radius: 10px; font-size: 13px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, input, select { font: inherit; border-radius: 10px; border: 1px solid var(--line); color: var(--ink); }
-    button { cursor: pointer; padding: 10px 14px; font-weight: 600; border: none; }
-    .btn-gold { background: var(--gold); color: #fff; }
-    .btn-light { background: #fff; color: var(--slate); }
-    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-    .btn-green { background: var(--green); color: #fff; }
-    .blood-box { margin: 14px 0; background: linear-gradient(135deg, var(--red-dark), var(--red)); color: #fff; border-radius: 16px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 2px solid #fca5a5; }
-    .blood-box h2 { margin: 0 0 4px; font-size: 20px; }
-    .blood-box p { margin: 0; font-size: 13px; color: #fee2e2; }
-    .blood-count { background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 12px 0; }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; max-width: 100%; -webkit-overflow-scrolling: touch; }
-    .chip { padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink); white-space: nowrap; font-weight: 600; font-size: 13px; }
-    .chip.active { background: var(--gold); color: #0f172a; border-color: var(--gold); }
-    .chip.blood-chip.active { background: var(--red); border-color: var(--red); color: #fff; }
-    .search-controls { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-    .search-box { flex: 1 1 220px; padding: 9px 12px; background: var(--input-bg); }
-    .district-select { flex: 0 1 220px; padding: 9px 12px; background: var(--input-bg); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-    .card.blood-card { border-left: 5px solid var(--red); background: var(--red-soft); }
-    .badge { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--gold-soft); color: #fbbf24; font-weight: 700; }
-    body.light-mode .badge { color: #92400e; }
-    .badge.blood { background: #fee2e2; color: #991b1b; }
-    .verified { background: #dcfce7; color: #166534; }
-    .pending { background: rgba(148,163,184,0.2); color: var(--muted); }
-    .meta { color: var(--muted); font-size: 13px; margin: 6px 0; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .actions a { text-decoration: none; padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; }
-    .call { background: var(--gold); color: #0f172a; }
-    .wa { background: #dcfce7; color: #14532d; }
-    .vid { background: #fef3c7; color: #78350f; }
-    form { display: grid; gap: 10px; }
-    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    input, select { padding: 10px 12px; width: 100%; background: var(--input-bg); }
-    .status { font-size: 14px; font-weight: 600; }
-    .hidden { display: none; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; }
-    .table-wrap { overflow-x: auto; }
+    :root{--bg:#0b1020;--card:#121933;--text:#eef2ff;--muted:#9fb0d8;--accent:#f59e0b;--accent2:#22c55e;--danger:#ef4444;--line:#24315c}
+    body.light-mode{--bg:#f4f6fb;--card:#ffffff;--text:#0f172a;--muted:#475569;--line:#cbd5e1}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+    header{padding:16px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#111936,#1e293b)}
+    body.light-mode header{background:linear-gradient(135deg,#fff,#e2e8f0)}
+    .wrap{max-width:1100px;margin:0 auto;padding:14px}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px}
+    .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:#111}
+    .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+    .btn.green{background:var(--accent2);color:#062812}
+    .btn.danger{background:var(--danger);color:#fff}
+    .toolbar{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+    .filters{display:flex;flex-wrap:wrap;gap:6px}
+    .chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+    .chip.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+    .search-controls{display:flex;flex-wrap:wrap;gap:8px}
+    select,input,textarea{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+    .search-box{flex:1;min-width:220px}
+    .blood-box{background:linear-gradient(135deg,#7f1d1d,#450a0a);color:#fff;border:1px solid #dc2626;border-radius:16px;padding:16px;margin:14px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+    .blood-card{border-color:#ef4444}
+    .muted{color:var(--muted);font-size:13px}
+    form.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+    .full{grid-column:1/-1}
+    .pill{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
+    .verified{background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.4)}
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <div class="brand-row">
-        <div class="tag">Boduppal • Hyderabad • Verified Directory</div>
-        <div class="kk-badge">KK<br/>Creations</div>
+      <div class="pill">My Family Creations</div>
+      <h1 style="margin:6px 0 4px">WorkBharat — వర్క్ భారత్</h1>
+      <div class="muted">by Krishna Kumar • నమ్మకమైన లోకల్ వర్కర్లు, ఆప్షనల్ రక్తదాతలు & రిఫరల్ నెట్‌వర్క్</div>
+      <div class="row" style="margin-top:12px">
+        <span class="badge">Total: <strong id="statTotal">0</strong></span>
+        <span class="badge">Verified: <strong id="statVerified">0</strong></span>
+        <span class="badge">Blood Donors: <strong id="statBlood">0</strong></span>
       </div>
-      <h1>WorkBharat — వర్క్ భారత్</h1>
-      <div class="byline">by Krishna Kumar</div>
-      <p class="sub">నమ్మకమైన లోకల్ వర్కర్లు, ఆప్షనల్ రక్తదాతలు & రిఫరల్ నెట్‌వర్క్</p>
-      <div class="stats">
-        <div class="stat">Total: <b id="statTotal">0</b></div>
-        <div class="stat">Verified: <b id="statVerified">0</b></div>
-        <div class="stat">Blood Donors: <b id="statBlood">0</b></div>
-      </div>
-      <div class="row">
-        <button class="btn-gold" id="installBtn" style="display:none;" onclick="installApp()">Install App</button>
-        <button class="re-pill" onclick="jumpRealEstate()">Real Estate</button>
-        <button class="btn-light" id="themeBtn" onclick="toggleTheme()">Light Mode</button>
-        <button class="btn-gold" onclick="shareApp()">Share App</button>
-        <button class="btn-light" onclick="copyLink()">Copy Link</button>
-        <button class="btn-outline" onclick="resetAndReload()">Force Refresh</button>
-        <button class="btn-outline" onclick="toggleOwner()">Owner Review</button>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" type="button" onclick="setCategory('Real Estate')">Real Estate</button>
+        <button class="btn secondary" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
+        <button class="btn" type="button" style="background:#ea580c;color:#fff" onclick="shareApp()">Share App</button>
+        <button class="btn secondary" type="button" onclick="copyLink()">Copy Link</button>
+        <button class="btn secondary" type="button" onclick="forceRefresh()">Force Refresh</button>
+        <button class="btn secondary" type="button" onclick="ownerReview()">Owner Review</button>
       </div>
     </div>
   </header>
+
   <main class="wrap">
     <section class="blood-box">
-      <div>
-        <div class="row" style="margin-bottom: 4px;">
-          <h2>Blood Donor (మీకు ఇష్టమైతేనే)</h2>
-          <span class="blood-count" id="bloodBoxCount">0 Available</span>
-        </div>
-        <p>పూర్తిగా మీ ఇష్టం — అత్యవసర సమయంలో సహాయం చేయాలనుకుంటేనే Blood Donor గా నమోదు అవ్వండి.</p>
-      </div>
+      <h2 style="margin:0 0 6px">Blood Donor (మీకు ఇష్టమైతేనే)</h2>
+      <span class="badge" style="background:rgba(0,0,0,.3)"><span id="bloodBoxCount">0</span> Available</span>
+      <p style="margin:8px 0 12px">పూర్తిగా మీ ఇష్టం — అత్యవసర సమయంలో సహాయం చేయాలనుకుంటే Blood Donor గా నమోదు అవ్వండి.</p>
       <div class="row">
-        <button class="btn-light" onclick="setCategory('Blood Donor')">View Blood Donors</button>
-        <button class="btn-outline" onclick="focusBloodForm()">ఇష్టమైతే నమోదు అవ్వండి</button>
+        <button class="btn secondary" style="background:#fff;color:#111" type="button" onclick="setCategory('Blood Donor')">View Blood Donors</button>
+        <button class="btn danger" type="button" onclick="focusBloodForm()">ఇష్టమైతే నమోదు అవ్వండి</button>
       </div>
     </section>
+
     <div class="toolbar">
       <div class="filters" id="filters"></div>
       <div class="search-controls">
-        <select id="districtFilter" class="district-select" onchange="renderCards()">
+        <div class="row" style="width:100%;gap:6px">
+          <button type="button" id="stateAllBtn" class="chip active" onclick="setStateFilter('All')">All States</button>
+          <button type="button" id="stateTsBtn" class="chip" onclick="setStateFilter('Telangana')">తెలంగాణ (TS)</button>
+          <button type="button" id="stateApBtn" class="chip" onclick="setStateFilter('Andhra Pradesh')">ఆంధ్రప్రదేశ్ (AP)</button>
+        </div>
+        <select id="districtFilter" onchange="renderCards()">
           <option value="All">All Districts (అన్ని జిల్లాలు)</option>
-          <option value="Hyderabad">Hyderabad</option>
-          <option value="Medchal-Malkajgiri">Medchal-Malkajgiri</option>
-          <option value="Rangareddy">Rangareddy</option>
-          <option value="Warangal">Warangal</option>
-          <option value="Hanumakonda">Hanumakonda</option>
-          <option value="Jangaon">Jangaon</option>
-          <option value="Kadapa">Kadapa</option>
         </select>
         <input id="searchInput" class="search-box" placeholder="డిస్ట్రిక్ట్, ఏరియా లేదా పేరు సెర్చ్..." oninput="renderCards()" />
       </div>
     </div>
-    <div id="cards" class="grid"></div>
-    <section class="card" id="joinSection" style="margin-bottom: 16px;">
-      <h2 style="margin: 0 0 10px; font-size: 18px;">Join WorkBharat — కొత్త ఎంట్రీ / రిజిస్ట్రేషన్</h2>
-      <form id="joinForm">
-        <div class="two">
-          <input name="name" placeholder="పేరు (ఉదా: Krishna / Ravi)" required />
-          <select name="category" id="categorySelect" required>
-            <option value="">కేటగిరీ ఎంచుకోండి</option>
-            <option value="Tiles & Granite">Tiles & Granite</option>
-            <option value="Painter">Painter</option>
-            <option value="Electrician">Electrician</option>
-            <option value="Plumber">Plumber</option>
-            <option value="Car Drivers">Car Drivers</option>
-            <option value="Self Drive Cars">Self Drive Cars</option>
-            <option value="False Ceiling">False Ceiling</option>
-            <option value="Mechanic">Mechanic</option>
-            <option value="Real Estate">Real Estate</option>
-            <option value="Blood Donor">Blood Donor (మీకు ఇష్టమైతేనే)</option>
-            <option value="Daily Helper">Daily Helper (వర్క్ కావాల్సిన వారు)</option>
-            <option value="Others">Others (ఇతర సేవలు)</option>
-          </select>
-          <select name="district" id="districtSelect">
-            <option value="">డిస్ట్రిక్ట్ ఎంచుకోండి (ఆటో కూడా వస్తుంది)</option>
-            <option value="Hyderabad">Hyderabad</option>
-            <option value="Medchal-Malkajgiri">Medchal-Malkajgiri</option>
-            <option value="Rangareddy">Rangareddy</option>
-            <option value="Warangal">Warangal</option>
-            <option value="Hanumakonda">Hanumakonda</option>
-            <option value="Jangaon">Jangaon</option>
-            <option value="Kadapa">Kadapa</option>
-          </select>
-          <input name="phone" type="tel" placeholder="ఫోన్ నంబర్ (10 అంకెలు)" maxlength="10" required />
-          <input name="area" placeholder="ఏరియా (ఉదా: Boduppal, Pembarthi, Kazipet)" required />
-          <div class="row" style="gap: 6px;">
-            <label class="btn-gold" style="display:inline-flex; align-items:center; padding:10px 12px; border-radius:10px; cursor:pointer; margin:0;">
-              <span>+ Gallery Video</span>
-              <input id="videoFileInput" type="file" accept="video/*" style="display:none;" onchange="handleVideoPick(this)" />
-            </label>
-            <input id="videoLinkInput" name="videoLink" placeholder="1–5 నిమిషాల వీడియో లింక్" style="flex:1;" />
-          </div>
-          <select name="rating">
-            <option value="5">★★★★★ (5 / 5)</option>
-            <option value="4">★★★★☆ (4 / 5)</option>
-            <option value="3">★★★☆☆ (3 / 5)</option>
-          </select>
-          <input name="referredBy" placeholder="రిఫర్ చేసిన వారి ఫోన్/పేరు (ఐచ్ఛికం)" />
-          <input name="notes" placeholder="స్కిల్స్ / బ్లడ్ గ్రూప్ (ఉదా: O+, Granite)" />
-        </div>
-        <div id="videoInfo" class="meta"></div>
-        <div class="row">
-          <button type="submit" class="btn-green">Submit Entry</button>
-          <span id="formStatus" class="status"></span>
+
+    <div class="grid" id="cards"></div>
+
+    <section style="margin-top:24px">
+      <h2 style="margin:0 0 8px">Join WorkBharat — నమోదు / రిఫరల్ ఫామ్</h2>
+      <form class="panel" id="joinForm" onsubmit="submitForm(event)">
+        <input name="Name" placeholder="పేరు / సంస్థ పేరు *" required />
+        <select name="Category" id="categorySelect" required>
+          <option value="">కేటగిరీ ఎంచుకోండి *</option>
+        </select>
+        <select name="District" id="districtSelect" required>
+          <option value="">డిస్ట్రిక్ట్ ఎంచుకోండి *</option>
+        </select>
+        <input name="Area" placeholder="ఏరియా / మండలం (ఉదా: Boduppal, Kadapa) *" required />
+        <input name="Phone" placeholder="ఫోన్ నంబర్ *" required />
+        <input name="EntryPin" id="entryPin" type="password" inputmode="numeric" maxlength="6" placeholder="4-అంకెల PIN (డిలీట్/ఎడిట్ కోసం) *" required />
+        <input name="Notes" class="full" placeholder="అదనపు వివరాలు / అనుభవం / బ్లడ్ గ్రూప్" />
+        <div class="full row">
+          <button class="btn green" type="submit">Submit & Save</button>
+          <button class="btn secondary" type="button" onclick="exportCsv()">Export CSV</button>
         </div>
       </form>
     </section>
-    <section id="ownerPanel" class="card hidden" style="margin-bottom: 16px;">
-      <h2 style="margin: 0 0 8px; font-size: 18px;">Owner Review Panel</h2>
-      <div class="row" style="margin-bottom: 10px;">
-        <input id="pinInput" type="password" placeholder="Owner PIN (2026)" style="max-width: 200px;" />
-        <button class="btn-gold" onclick="unlockOwner()">Unlock</button>
-        <span id="ownerStatus" class="status"></span>
-      </div>
-      <div id="ownerTableWrap" class="table-wrap hidden">
-        <table>
-          <thead><tr><th>Name</th><th>Category</th><th>District</th><th>Phone</th><th>Area</th><th>Refs</th><th>Verified</th><th>Reward</th></tr></thead>
-          <tbody id="ownerBody"></tbody>
-        </table>
-      </div>
-    </section>
   </main>
+
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw14Ks6XeSkUFxRekMi8EO6OnuR3nTU1xwp7jGX2bZ8zVK69IEZ-uAoThmy13XVv2J0/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw14Ks6XesKUFxRekMi8E06oNuR3nTU1xwp7jGX2bZ8zVK69IEz-uA/exec';
     const STORAGE_KEY = 'workbharat_records_v8';
     const THEME_KEY = 'workbharat_theme';
     const OWNER_PIN = '2026';
+
     const CATEGORIES = [
       'All','Tiles & Granite','Painter','Electrician','Plumber',
       'Car Drivers','Self Drive Cars','False Ceiling','Mechanic',
       'Real Estate','Blood Donor','Daily Helper','Others'
-    ];<div class="search-controls">
-  <div class="row" style="width:100%; gap:6px;">
-    <button type="button" id="stateAllBtn" class="chip active" onclick="setStateFilter('All')">All States</button>
-    <button type="button" id="stateTsBtn" class="chip" onclick="setStateFilter('Telangana')">తెలంగాణ (TS)</button>
-    <button type="button" id="stateApBtn" class="chip" onclick="setStateFilter('Andhra Pradesh')">ఆంధ్రప్రదేశ్ (AP)</button>
-  </div>
-  <select id="districtFilter" class="district-select" onchange="renderCards()">
-    <option value="All">All Districts (అన్ని జిల్లాలు)</option>
-  </select>
-  <input id="searchInput" class="search-box" placeholder="డిస్ట్రిక్ట్, ఏరియా లేదా పేరు సెర్చ్..." oninput="renderCards()" />
-</div>
-const STATE_DISTRICTS = {
-  'Telangana': [
-    'Adilabad', 'Bhadradri Kothagudem', 'Hanumakonda', 'Hyderabad', 'Jagtial',
-    'Jangaon', 'Jayashankar Bhupalpally', 'Jogulamba Gadwal', 'Kamareddy',
-    'Karimnagar', 'Khammam', 'Kumuram Bheem', 'Mahabubabad', 'Mahabubnagar',
-    'Mancherial', 'Medak', 'Medchal-Malkajgiri', 'Mulugu', 'Nagarkurnool',
-    'Nalgonda', 'Narayanpet', 'Nirmal', 'Nizamabad', 'Peddapalli',
-    'Rajanna Sircilla', 'Rangareddy', 'Sangareddy', 'Siddipet', 'Suryapet',
-    'Vikarabad', 'Wanaparthy', 'Warangal', 'Yadadri Bhuvanagiri'
-  ],
-  'Andhra Pradesh': [
-    'Alluri Sitharama Raju', 'Anakapalli', 'Ananthapuramu', 'Annamayya',
-    'Bapatla', 'Chittoor', 'Dr. B.R. Ambedkar Konaseema', 'East Godavari',
-    'Eluru', 'Guntur', 'Kakinada', 'Krishna', 'Kurnool', 'Nandyal', 'NTR',
-    'Palnadu', 'Parvathipuram Manyam', 'Prakasam', 'SPSR Nellore',
-    'Sri Sathya Sai', 'Srikakulam', 'Tirupati', 'Visakhapatnam',
-    'Vizianagaram', 'West Godavari', 'YSR Kadapa'
-  ]
-};
-let activeState = 'All';
-function populateDistrictDropdowns() {
-  const filterSel = document.getElementById('districtFilter');
-  const formSel = document.getElementById('districtSelect');
-  const list = activeState === 'All'
-    ? [...STATE_DISTRICTS['Telangana'], ...STATE_DISTRICTS['Andhra Pradesh']]
-    : (STATE_DISTRICTS[activeState] || []);
-  if (filterSel) {
-    const prev = filterSel.value;
-    filterSel.innerHTML = `<option value="All">All Districts (${list.length})</option>` +
-      list.map(d => `<option value="${d}">${d}</option>`).join('');
-    filterSel.value = list.includes(prev) ? prev : 'All';
-  }
-  if (formSel) {
-    formSel.innerHTML = `<option value="">డిస్ట్రిక్ట్ ఎంచుకోండి</option>` +
-      `<optgroup label="Telangana">` +
-      STATE_DISTRICTS['Telangana'].map(d => `<option value="${d}">${d}</option>`).join('') +
-      `</optgroup><optgroup label="Andhra Pradesh">` +
-      STATE_DISTRICTS['Andhra Pradesh'].map(d => `<option value="${d}">${d}</option>`).join('') +
-      `</optgroup>`;
-  }
-}
-function setStateFilter(state) {
-  activeState = state;
-  document.getElementById('stateAllBtn')?.classList.toggle('active', state === 'All');
-  document.getElementById('stateTsBtn')?.classList.toggle('active', state === 'Telangana');
-  document.getElementById('stateApBtn')?.classList.toggle('active', state === 'Andhra Pradesh');
-  populateDistrictDropdowns();
-  renderCards();
-}
+    ];
+
+    const STATE_DISTRICTS = {
+      'Telangana': [
+        'Adilabad','Bhadradri Kothagudem','Hanumakonda','Hyderabad','Jagtial',
+        'Jangaon','Jayashankar Bhupalpally','Jogulamba Gadwal','Kamareddy',
+        'Karimnagar','Khammam','Kumuram Bheem','Mahabubabad','Mahabubnagar',
+        'Mancherial','Medak','Medchal-Malkajgiri','Mulugu','Nagarkurnool',
+        'Nalgonda','Narayanpet','Nirmal','Nizamabad','Peddapalli',
+        'Rajanna Sircilla','Rangareddy','Sangareddy','Siddipet','Suryapet',
+        'Vikarabad','Wanaparthy','Warangal','Yadadri Bhuvanagiri'
+      ],
+      'Andhra Pradesh': [
+        'Alluri Sitharama Raju','Anakapalli','Ananthapuramu','Annamayya',
+        'Bapatla','Chittoor','Dr. B.R. Ambedkar Konaseema','East Godavari',
+        'Eluru','Guntur','Kakinada','Krishna','Kurnool','Nandyal','NTR',
+        'Palnadu','Parvathipuram Manyam','Prakasam','SPSR Nellore',
+        'Sri Sathya Sai','Srikakulam','Tirupati','Visakhapatnam',
+        'Vizianagaram','West Godavari','YSR Kadapa'
+      ]
+    };
 
     const DISTRICT_AREAS = {
       'Hyderabad': ['boduppal','uppal','mallapur','peerzadiguda','secunderabad','lb nagar','hyderabad'],
@@ -289,131 +148,256 @@ function setStateFilter(state) {
       'Warangal': ['warangal','narsampet','wardhannapet','parkal','వరంగల్'],
       'Hanumakonda': ['hanumakonda','kazipet','subedari','హనుమకొండ','కాజీపేట'],
       'Jangaon': ['jangaon','pembarthi','station ghanpur','జనగాం','పెంబర్తి'],
-      'Kadapa': ['kadapa','proddatur','pulivendula','కడప']
+      'YSR Kadapa': ['kadapa','proddatur','pulivendula','కడప']
     };
+
     const SAMPLE_DATA = [
-      { Name:'Krishna Tiles & Granite', Category:'Tiles & Granite', District:'Hyderabad', Phone:'9848000001', Area:'Boduppal', Rating:'5', Verified:'Yes', ReferralCount:5, RewardStatus:'Active', Notes:'Tan Brown Granite, Marble Risers', VideoLink:'' },
-      { Name:'KK Real Estate Advisory', Category:'Real Estate', District:'Hyderabad', Phone:'9848000010', Area:'Boduppal', Rating:'5', Verified:'Yes', ReferralCount:4, RewardStatus:'Active', Notes:'Open Plots & Building Consultancy', VideoLink:'' },
-      { Name:'Ravi Car Driver', Category:'Car Drivers', District:'Warangal', Phone:'9848000006', Area:'Narsampet', Rating:'5', Verified:'Yes', ReferralCount:2, RewardStatus:'Pending', Notes:'Highway & City Driving', VideoLink:'' },
-      { Name:'Ramesh Donor', Category:'Blood Donor', District:'Warangal', Phone:'9848000002', Area:'Warangal', Rating:'5', Verified:'Yes', ReferralCount:3, RewardStatus:'Verified', Notes:'Blood Group: O+ (Voluntary)', VideoLink:'' },
-      { Name:'Raju Daily Helper', Category:'Daily Helper', District:'Hyderabad', Phone:'9848000011', Area:'Mallapur', Rating:'4', Verified:'Yes', ReferralCount:1, RewardStatus:'Pending', Notes:'Available for Daily Work', VideoLink:'' }
+      { Name:'Krishna Tiles & Granite', Category:'Tiles & Granite', District:'Hyderabad', Area:'Boduppal', Phone:'9848000001', Verified:'yes', Notes:'Granite & tile work' },
+      { Name:'KK Real Estate Advisory', Category:'Real Estate', District:'Hyderabad', Area:'Boduppal', Phone:'9848000010', Verified:'yes', Notes:'Plots & G+1 consultancy' },
+      { Name:'Ravi Car Driver', Category:'Car Drivers', District:'Warangal', Area:'Narsampet', Phone:'9848000006', Verified:'no', Notes:'Highway & local driving' },
+      { Name:'Ramesh Donor', Category:'Blood Donor', District:'Warangal', Area:'Warangal', Phone:'9848000002', Verified:'yes', Notes:'O+ Emergency' },
+      { Name:'Raju Daily Helper', Category:'Daily Helper', District:'Hyderabad', Area:'Mallapur', Phone:'9848000011', Verified:'no', Notes:'Site helper' }
     ];
-    let activeCategory = 'All', records = [...SAMPLE_DATA], deferredPrompt;
-    function applyTheme(mode) {
-      const isLight = mode === 'light';
-      document.body.classList.toggle('light-mode', isLight);
-      const btn = document.getElementById('themeBtn');
-      if (btn) btn.textContent = isLight ? 'Dark Mode' : 'Light Mode';
-      try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch(_){}
+
+    let activeCategory = 'All';
+    let activeState = 'All';
+    let records = loadLocal();
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...SAMPLE_DATA];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...SAMPLE_DATA];
+      } catch {
+        return [...SAMPLE_DATA];
+      }
     }
-    function toggleTheme() { applyTheme(document.body.classList.contains('light-mode') ? 'dark' : 'light'); }
-    const detectDistrict = r => {
-      if (r.District) return r.District;
-      const t = `${r.Area||''} ${r.Notes||''}`.toLowerCase();
-      for (const [d, a] of Object.entries(DISTRICT_AREAS)) if (a.some(x => t.includes(x))) return d;
-      return 'Other';
-    };
-    const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    function handleVideoPick(input) {
-      const f = input.files && input.files[0];
-      if (!f) return;
-      document.getElementById('videoInfo').textContent = `ఎంచుకున్న వీడియో: ${f.name} (${(f.size/(1024*1024)).toFixed(1)} MB) — Drive/YouTube లింక్ పేస్ట్ చేయండి.`;
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    async function hashPin(pin) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pin || '')));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function detectDistrict(r) {
+      const d = String(r.District || '').trim();
+      if (STATE_DISTRICTS['Telangana'].includes(d) || STATE_DISTRICTS['Andhra Pradesh'].includes(d)) return d;
+      const text = `${r.Area || ''} ${r.Notes || ''} ${d}`.toLowerCase();
+      for (const [dist, aliases] of Object.entries(DISTRICT_AREAS)) {
+        if (aliases.some(a => text.includes(a))) return dist;
+      }
+      return d || 'Other';
+    }
+
+    function populateDistrictDropdowns() {
+      const filterSel = document.getElementById('districtFilter');
+      const formSel = document.getElementById('districtSelect');
+      const catSel = document.getElementById('categorySelect');
+
+      const list = activeState === 'All'
+        ? [...STATE_DISTRICTS['Telangana'], ...STATE_DISTRICTS['Andhra Pradesh']]
+        : (STATE_DISTRICTS[activeState] || []);
+
+      if (filterSel) {
+        const prev = filterSel.value;
+        filterSel.innerHTML = `<option value="All">All Districts (${list.length})</option>` +
+          list.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        filterSel.value = list.includes(prev) ? prev : 'All';
+      }
+
+      if (formSel && !formSel.options.length || (formSel && formSel.options.length <= 1)) {
+        formSel.innerHTML = `<option value="">డిస్ట్రిక్ట్ ఎంచుకోండి *</option>` +
+          `<optgroup label="Telangana">` +
+          STATE_DISTRICTS['Telangana'].map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') +
+          `</optgroup><optgroup label="Andhra Pradesh">` +
+          STATE_DISTRICTS['Andhra Pradesh'].map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') +
+          `</optgroup>`;
+      }
+
+      if (catSel && catSel.options.length <= 1) {
+        catSel.innerHTML = `<option value="">కేటగిరీ ఎంచుకోండి *</option>` +
+          CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+    }
+
+    function setStateFilter(state) {
+      activeState = state;
+      document.getElementById('stateAllBtn')?.classList.toggle('active', state === 'All');
+      document.getElementById('stateTsBtn')?.classList.toggle('active', state === 'Telangana');
+      document.getElementById('stateApBtn')?.classList.toggle('active', state === 'Andhra Pradesh');
+      populateDistrictDropdowns();
+      renderCards();
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderCards();
+    }
+
     function renderFilters() {
       document.getElementById('filters').innerHTML = CATEGORIES.map(c =>
-        `<button class="${c==='Blood Donor'?'chip blood-chip':'chip'} ${c===activeCategory?'active':''}" onclick="setCategory('${c}')">${c}</button>`
+        `<button type="button" class="chip ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>`
       ).join('');
     }
-    function setCategory(c) { activeCategory = c; renderFilters(); renderCards(); }
-    function jumpRealEstate() {
-      setCategory('Real Estate');
-      document.getElementById('cards').scrollIntoView({ behavior:'smooth' });
-    }
-    function focusBloodForm() { document.getElementById('categorySelect').value = 'Blood Donor'; document.getElementById('joinSection').scrollIntoView({ behavior:'smooth' }); }
+
     function updateStats() {
-      const b = records.filter(r => String(r.Category||'').toLowerCase().includes('blood')).length;
+      const bloodCount = records.filter(r => String(r.Category || '').toLowerCase().includes('blood')).length;
+      const verifiedCount = records.filter(r => String(r.Verified || '').toLowerCase() === 'yes').length;
       document.getElementById('statTotal').textContent = records.length;
-      document.getElementById('statVerified').textContent = records.filter(r => String(r.Verified||'').toLowerCase()==='yes').length;
-      document.getElementById('statBlood').textContent = b;
-      document.getElementById('bloodBoxCount').textContent = `${b} Available`;
+      document.getElementById('statVerified').textContent = verifiedCount;
+      document.getElementById('statBlood').textContent = bloodCount;
+      document.getElementById('bloodBoxCount').textContent = bloodCount;
     }
+
     function renderCards() {
-      const q = (document.getElementById('searchInput').value||'').trim().toLowerCase();
-      const dSel = document.getElementById('districtFilter').value || 'All';
+      updateStats();
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const dSel = document.getElementById('districtFilter')?.value || 'All';
+
       const list = records.filter(r => {
-        const cat = String(r.Category||'');
-        const dist = detectDistrict(r);        const recState = STATE_DISTRICTS['Telangana'].includes(dist) ? 'Telangana'
+        const cat = String(r.Category || '');
+        const dist = detectDistrict(r);
+        const recState = STATE_DISTRICTS['Telangana'].includes(dist) ? 'Telangana'
           : (STATE_DISTRICTS['Andhra Pradesh'].includes(dist) ? 'Andhra Pradesh' : 'Other');
         const stateOk = activeState === 'All' || recState === activeState;
-
-        const aliases = [...(DISTRICT_AREAS[dSel]||[]), dSel.toLowerCase()];
-        const dOk = dSel==='All' || dist===dSel || aliases.some(a => `${r.Area||''} ${r.Notes||''}`.toLowerCase().includes(a));
-        const qOk = !q || `${r.Name||''} ${r.Area||''} ${cat} ${r.Notes||''} ${dist}`.toLowerCase().includes(q);
-        return (activeCategory==='All' || cat.toLowerCase()===activeCategory.toLowerCase()) && stateOk && dOk && qOk;
-
-
+        const aliases = [...(DISTRICT_AREAS[dist] || []), dSel.toLowerCase()];
+        const dOk = dSel === 'All' || dist === dSel || aliases.some(a => `${r.Area || ''} ${r.Notes || ''}`.toLowerCase().includes(a));
+        const qOk = !q || `${r.Name || ''} ${r.Area || ''} ${cat} ${r.Notes || ''} ${dist}`.toLowerCase().includes(q);
+        return (activeCategory === 'All' || cat.toLowerCase() === activeCategory.toLowerCase()) && stateOk && dOk && qOk;
       });
-      document.getElementById('cards').innerHTML = list.length ? list.map(r => {
-        const ph = String(r.Phone||'').replace(/\D/g,'');
-        const isB = String(r.Category||'').toLowerCase().includes('blood');
-        const isV = String(r.Verified||'').toLowerCase()==='yes';
-        return `<article class="card ${isB?'blood-card':''}">
-          <div class="row" style="justify-content:space-between;">
-            <span class="badge ${isB?'blood':''}">${escapeHtml(r.Category||'Others')}</span>
-            <span class="badge ${isV?'verified':'pending'}">${isV?'Verified':'Pending Review'}</span>
-          </div>
-          <h3 style="margin:10px 0 4px;">${escapeHtml(r.Name||'')}</h3>
-          <div class="meta"><b>${escapeHtml(detectDistrict(r))}</b> • ${escapeHtml(r.Area||'-')} • ${escapeHtml(r.Rating||'5')}/5</div>
-          ${r.Notes?`<div class="meta">${escapeHtml(r.Notes)}</div>`:''}
-          <div class="actions">
-            ${ph?`<a class="call" href="tel:${ph}">Call</a><a class="wa" href="https://wa.me/91${ph}" target="_blank" rel="noopener">WhatsApp</a>`:''}
-            ${r.VideoLink?`<a class="vid" href="${escapeHtml(r.VideoLink)}" target="_blank" rel="noopener">Work Proof</a>`:''}
-          </div>
-        </article>`;
-      }).join('') : `<div class="card">ఈ డిస్ట్రిక్ట్/సెర్చ్‌కు ఎంట్రీలు లేవు.</div>`;
+
+      const cardsEl = document.getElementById('cards');
+      if (!list.length) {
+        cardsEl.innerHTML = `<div class="card full muted">ఈ ఫిల్టర్‌కు సరిపోయే రికార్డులు లేవు.</div>`;
+        return;
+      }
+
+      cardsEl.innerHTML = list.map(r => {
+        const ph = String(r.Phone || '').replace(/\D/g, '');
+        const isBlood = String(r.Category || '').toLowerCase().includes('blood');
+        const isVerified = String(r.Verified || '').toLowerCase() === 'yes';
+        const dist = detectDistrict(r);
+        return `
+          <article class="card ${isBlood ? 'blood-card' : ''}">
+            <div class="row" style="justify-content:space-between">
+              <span class="pill">${escapeHtml(r.Category || 'Others')}</span>
+              <span class="pill ${isVerified ? 'verified' : ''}">${isVerified ? 'Verified' : 'Pending Review'}</span>
+            </div>
+            <h3 style="margin:10px 0 4px">${escapeHtml(r.Name || '')}</h3>
+            <div class="muted">${escapeHtml(dist)} • ${escapeHtml(r.Area || '')}</div>
+            ${r.Notes ? `<p style="margin:8px 0;font-size:14px">${escapeHtml(r.Notes)}</p>` : ''}
+            <div class="row" style="margin-top:10px">
+              ${ph ? `<a class="btn" style="text-decoration:none" href="tel:${ph}">Call</a>` : ''}
+              <button class="btn danger" type="button" onclick="deleteOwnOrAdmin('${ph}', '${escapeHtml(r.Name || '')}')">Delete</button>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
-    function renderOwnerTable() {
-      document.getElementById('ownerBody').innerHTML = records.map(r =>
-        `<tr><td>${escapeHtml(r.Name||'')}</td><td>${escapeHtml(r.Category||'')}</td><td>${escapeHtml(detectDistrict(r))}</td><td>${escapeHtml(r.Phone||'')}</td><td>${escapeHtml(r.Area||'')}</td><td>${escapeHtml(r.ReferralCount??0)}</td><td>${escapeHtml(r.Verified||'No')}</td><td>${escapeHtml(r.RewardStatus||'Pending')}</td></tr>`
-      ).join('');
-    }
-    function saveLocal(l) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(l)); } catch(_){} }
-    function readLocal() { try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY)); return Array.isArray(p)&&p.length?p:SAMPLE_DATA; } catch(_){ return SAMPLE_DATA; } }
-    async function loadData() {
-      records = readLocal(); updateStats(); renderCards(); renderOwnerTable();
-      try {
-        const res = await fetch(API_URL, { cache:'no-store' });
-        const json = await res.json();
-        if (Array.isArray(json.data) && json.data.length) { records = json.data; saveLocal(records); updateStats(); renderCards(); renderOwnerTable(); }
-      } catch(_){}
-    }
-    async function resetAndReload() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch(_){}
-      if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
-      location.reload();
-    }
-    document.getElementById('joinForm').addEventListener('submit', async e => {
+
+    async function submitForm(e) {
       e.preventDefault();
-      const f = Object.fromEntries(new FormData(e.target).entries());
-      const entry = { Name:f.name, Category:f.category, District:f.district||detectDistrict({Area:f.area,Notes:f.notes}), Phone:f.phone, Area:f.area, VideoLink:f.videoLink||'', Rating:f.rating||'5', Verified:'No', ReferralCount:0, RewardStatus:'Pending', Notes:f.notes||'' };
-      records = [entry, ...records]; saveLocal(records); updateStats(); renderCards(); renderOwnerTable();
-      document.getElementById('formStatus').textContent = 'యాడ్ అయింది!'; e.target.reset();
-      try { await fetch(API_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(f) }); } catch(_){}
-    });
-    const getShareUrl = () => 'https://krishna79222-bot.github.io/WorkBharat/?v=11';
-    function copyLink() { navigator.clipboard?.writeText(getShareUrl()); alert('లింక్ కాపీ అయింది!'); }
-    function shareApp() { const u = getShareUrl(); navigator.share ? navigator.share({title:'WorkBharat',url:u}).catch(()=>{}) : window.open(`https://wa.me/?text=${encodeURIComponent(u)}`,'_blank'); }
-    function toggleOwner() { document.getElementById('ownerPanel').classList.toggle('hidden'); }
-    function unlockOwner() {
-      const ok = document.getElementById('pinInput').value.trim() === OWNER_PIN;
-      document.getElementById('ownerStatus').textContent = ok ? 'అన్‌లాక్ అయింది.' : 'తప్పు PIN.';
-      if (ok) { document.getElementById('ownerTableWrap').classList.remove('hidden'); renderOwnerTable(); }
+      const fd = new FormData(e.target);
+      const pin = String(fd.get('EntryPin') || '').trim();
+      if (pin.length < 4) return alert('కనీసం 4 అంకెల PIN ఇవ్వండి.');
+
+      const entry = {
+        Name: String(fd.get('Name') || '').trim(),
+        Category: String(fd.get('Category') || '').trim(),
+        District: String(fd.get('District') || '').trim(),
+        Area: String(fd.get('Area') || '').trim(),
+        Phone: String(fd.get('Phone') || '').replace(/\D/g, ''),
+        Notes: String(fd.get('Notes') || '').trim(),
+        Verified: 'no',
+        PinHash: await hashPin(pin)
+      };
+
+      records.unshift(entry);
+      saveLocal();
+      renderCards();
+      e.target.reset();
+      alert('సేవ్ అయింది!');
     }
-    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; document.getElementById('installBtn').style.display = 'inline-block'; });
-    async function installApp() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-    try { applyTheme(localStorage.getItem(THEME_KEY) || 'dark'); } catch(_){ applyTheme('dark'); }
-    renderFilters(); loadData();
+
+    async function deleteOwnOrAdmin(phone, name) {
+      const pin = prompt(`"${name}" తొలగించడానికి మీ 4-అంకెల PIN లేదా Owner PIN ఇవ్వండి:`);
+      if (!pin) return;
+      const pinHash = await hashPin(pin);
+      const idx = records.findIndex(r => String(r.Phone || '').replace(/\D/g, '') === phone && r.Name === name);
+      if (idx === -1) return alert('రికార్డు దొరకలేదు.');
+      const target = records[idx];
+      if (pin === OWNER_PIN || (target.PinHash && target.PinHash === pinHash)) {
+        records.splice(idx, 1);
+        saveLocal();
+        renderCards();
+        alert('డిలీట్ అయింది.');
+      } else {
+        alert('PIN తప్పుగా ఉంది.');
+      }
+    }
+
+    function ownerReview() {
+      const pin = prompt('Owner PIN ఇవ్వండి:');
+      if (pin !== OWNER_PIN) return alert('తప్పు PIN.');
+      alert(`మొత్తం రికార్డులు: ${records.length}`);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+      const isLight = document.body.classList.contains('light-mode');
+      localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+      document.getElementById('themeBtn').textContent = isLight ? 'Dark Mode' : 'Light Mode';
+    }
+
+    function copyLink() {
+      navigator.clipboard?.writeText(location.href);
+      alert('లింక్ కాపీ అయింది.');
+    }
+
+    function shareApp() {
+      if (navigator.share) navigator.share({ title: 'WorkBharat', url: location.href }).catch(() => {});
+      else copyLink();
+    }
+
+    function forceRefresh() {
+      const u = new URL(location.href);
+      u.searchParams.set('v', Date.now());
+      location.replace(u.toString());
+    }
+
+    function focusBloodForm() {
+      document.getElementById('categorySelect').value = 'Blood Donor';
+      document.getElementById('joinForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function exportCsv() {
+      const headers = ['Name','Category','District','Area','Phone','Verified','Notes'];
+      const rows = records.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'workbharat.csv';
+      a.click();
+    }
+
+    (function init() {
+      if (localStorage.getItem(THEME_KEY) === 'light') {
+        document.body.classList.add('light-mode');
+        document.getElementById('themeBtn').textContent = 'Dark Mode';
+      }
+      populateDistrictDropdowns();
+      renderFilters();
+      renderCards();
+    })();
   </script>
 </body>
 </html>
