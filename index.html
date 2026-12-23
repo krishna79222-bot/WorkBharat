@@ -13,11 +13,15 @@
     body.light-mode header{background:linear-gradient(135deg,#fff,#e2e8f0)}
     .wrap{max-width:1100px;margin:0 auto;padding:14px}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .kk-logo{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde047,#f59e0b 65%,#b45309);color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:2px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(245,158,11,.35);flex-shrink:0}
+    .kk-logo span:first-child{font-size:18px;line-height:1}
+    .kk-logo span:last-child{font-size:9px;letter-spacing:.3px;margin-top:2px}
     .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px}
     .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:#111}
     .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
     .btn.green{background:var(--accent2);color:#062812}
     .btn.danger{background:var(--danger);color:#fff}
+    .plus-btn{width:42px;height:42px;border-radius:10px;border:1px solid var(--accent);background:rgba(245,158,11,.18);color:#fbbf24;font-size:22px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
     .toolbar{display:flex;flex-direction:column;gap:10px;margin:14px 0}
     .filters{display:flex;flex-wrap:wrap;gap:6px}
     .chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:13px}
@@ -25,6 +29,8 @@
     .search-controls{display:flex;flex-wrap:wrap;gap:8px}
     select,input,textarea{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
     .search-box{flex:1;min-width:220px}
+    .video-row{display:flex;gap:8px;align-items:center}
+    .video-row input[type="url"]{flex:1;min-width:0}
     .blood-box{background:linear-gradient(135deg,#7f1d1d,#450a0a);color:#fff;border:1px solid #dc2626;border-radius:16px;padding:16px;margin:14px 0}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -43,12 +49,16 @@
 <body>
   <header>
     <div class="wrap">
-      <div class="row">
-        <span class="pill">KK Creations</span>
-        <span class="pill">My Family Creations</span>
+      <div class="row" style="gap:12px">
+        <div class="kk-logo" title="KK Creations">
+          <span>KK</span>
+          <span>Creations</span>
+        </div>
+        <div>
+          <h1 style="margin:0 0 2px">WorkBharat — వర్క్ భారత్</h1>
+          <div class="muted">by Krishna Kumar • నమ్మకమైన లోకల్ వర్కర్లు, ఆప్షనల్ రక్తదాతలు & రిఫరల్ నెట్‌వర్క్</div>
+        </div>
       </div>
-      <h1 style="margin:6px 0 4px">WorkBharat — వర్క్ భారత్</h1>
-      <div class="muted">by Krishna Kumar • నమ్మకమైన లోకల్ వర్కర్లు, ఆప్షనల్ రక్తదాతలు & రిఫరల్ నెట్‌వర్క్</div>
       <div class="row" style="margin-top:12px">
         <span class="badge">Total: <strong id="statTotal">0</strong></span>
         <span class="badge">Verified: <strong id="statVerified">0</strong></span>
@@ -105,8 +115,13 @@
         </select>
         <input name="Area" placeholder="ఏరియా / మండలం (ఉదా: Boduppal, Kadapa) *" required />
         <input name="Phone" placeholder="ఫోన్ నంబర్ *" required />
-        <input name="VideoUrl" type="url" placeholder="వీడియో లింక్ (YouTube / Reel / Drive - ఆప్షనల్)" />
+        <div class="video-row">
+          <input name="VideoUrl" id="formVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + నొక్కి గ్యాలరీ" />
+          <button type="button" class="plus-btn" title="గ్యాలరీ నుండి వీడియో ఎంచుకోండి" onclick="document.getElementById('formVideoFile').click()">+</button>
+          <input type="file" id="formVideoFile" accept="video/*" style="display:none" onchange="handleVideoPick(this, 'form')" />
+        </div>
         <input name="EntryPin" id="entryPin" type="password" inputmode="numeric" maxlength="6" placeholder="4-అంకెల PIN (ఎడిట్/డిలీట్ కోసం) *" required />
+        <div id="formVideoInfo" class="muted full"></div>
         <input name="Notes" class="full" placeholder="అదనపు వివరాలు / అనుభవం / బ్లడ్ గ్రూప్" />
         <div class="full row">
           <button class="btn green" type="submit">Submit & Save</button>
@@ -128,7 +143,12 @@
           <select id="editDistrict" required></select>
           <input id="editArea" placeholder="ఏరియా / మండలం *" required />
           <input id="editPhone" placeholder="ఫోన్ నంబర్ *" required />
-          <input id="editVideoUrl" type="url" placeholder="వీడియో లింక్ (YouTube / Reel / Drive)" />
+          <div class="video-row">
+            <input id="editVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + గ్యాలరీ" />
+            <button type="button" class="plus-btn" title="గ్యాలరీ నుండి వీడియో ఎంచుకోండి" onclick="document.getElementById('editVideoFile').click()">+</button>
+            <input type="file" id="editVideoFile" accept="video/*" style="display:none" onchange="handleVideoPick(this, 'edit')" />
+          </div>
+          <div id="editVideoInfo" class="muted full"></div>
           <textarea id="editNotes" class="full" rows="2" placeholder="అదనపు వివరాలు"></textarea>
         </div>
         <div class="row" style="margin-top:12px;justify-content:flex-end">
@@ -182,16 +202,17 @@
     };
 
     const SAMPLE_DATA = [
-      { id:'rec_1', Name:'Krishna Tiles & Granite', Category:'Tiles & Granite', District:'Hyderabad', Area:'Boduppal', Phone:'9848000001', Verified:'yes', VideoUrl:'', Notes:'Granite & tile work' },
-      { id:'rec_2', Name:'KK Real Estate Advisory', Category:'Real Estate', District:'Hyderabad', Area:'Boduppal', Phone:'9848000010', Verified:'yes', VideoUrl:'', Notes:'Plots & G+1 consultancy' },
-      { id:'rec_3', Name:'Ravi Car Driver', Category:'Car Drivers', District:'Warangal', Area:'Narsampet', Phone:'9848000006', Verified:'no', VideoUrl:'', Notes:'Highway & local driving' },
-      { id:'rec_4', Name:'Ramesh Donor', Category:'Blood Donor', District:'Warangal', Area:'Warangal', Phone:'9848000002', Verified:'yes', VideoUrl:'', Notes:'O+ Emergency' },
-      { id:'rec_5', Name:'Raju Daily Helper', Category:'Daily Helper', District:'Hyderabad', Area:'Mallapur', Phone:'9848000011', Verified:'no', VideoUrl:'', Notes:'Site helper' }
+      { id:'rec_1', Name:'Krishna Tiles & Granite', Category:'Tiles & Granite', District:'Hyderabad', Area:'Boduppal', Phone:'9848000001', Verified:'yes', VideoUrl:'', VideoName:'', Notes:'Granite & tile work' },
+      { id:'rec_2', Name:'KK Real Estate Advisory', Category:'Real Estate', District:'Hyderabad', Area:'Boduppal', Phone:'9848000010', Verified:'yes', VideoUrl:'', VideoName:'', Notes:'Plots & G+1 consultancy' },
+      { id:'rec_3', Name:'Ravi Car Driver', Category:'Car Drivers', District:'Warangal', Area:'Narsampet', Phone:'9848000006', Verified:'no', VideoUrl:'', VideoName:'', Notes:'Highway & local driving' },
+      { id:'rec_4', Name:'Ramesh Donor', Category:'Blood Donor', District:'Warangal', Area:'Warangal', Phone:'9848000002', Verified:'yes', VideoUrl:'', VideoName:'', Notes:'O+ Emergency' },
+      { id:'rec_5', Name:'Raju Daily Helper', Category:'Daily Helper', District:'Hyderabad', Area:'Mallapur', Phone:'9848000011', Verified:'no', VideoUrl:'', VideoName:'', Notes:'Site helper' }
     ];
 
     let activeCategory = 'All';
     let activeState = 'All';
     let records = loadLocal();
+    let pickedVideo = { form: { url: '', name: '' }, edit: { url: '', name: '' } };
 
     function loadLocal() {
       try {
@@ -206,7 +227,12 @@
     }
 
     function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch {
+        const slim = records.map(r => (r.VideoUrl && r.VideoUrl.startsWith('blob:')) ? { ...r, VideoUrl: '' } : r);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      }
     }
 
     function escapeHtml(s) {
@@ -214,11 +240,27 @@
     }
 
     function isSafeUrl(u) {
+      const s = String(u || '').trim();
+      if (s.startsWith('blob:')) return true;
       try {
-        const p = new URL(String(u || '').trim());
+        const p = new URL(s);
         return p.protocol === 'https:' || p.protocol === 'http:';
       } catch {
         return false;
+      }
+    }
+
+    function handleVideoPick(input, target) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+      pickedVideo[target] = { url: blobUrl, name: file.name };
+      if (target === 'form') {
+        document.getElementById('formVideoUrl').value = blobUrl;
+        document.getElementById('formVideoInfo').textContent = `గ్యాలరీ వీడియో: ${file.name}`;
+      } else {
+        document.getElementById('editVideoUrl').value = blobUrl;
+        document.getElementById('editVideoInfo').textContent = `గ్యాలరీ వీడియో: ${file.name}`;
       }
     }
 
@@ -345,6 +387,7 @@
             <h3 style="margin:10px 0 4px">${escapeHtml(r.Name || '')}</h3>
             <div class="muted">${escapeHtml(dist)} • ${escapeHtml(r.Area || '')}</div>
             ${r.Notes ? `<p style="margin:8px 0;font-size:14px">${escapeHtml(r.Notes)}</p>` : ''}
+            ${r.VideoName ? `<div class="muted" style="margin-bottom:6px">🎥 ${escapeHtml(r.VideoName)}</div>` : ''}
             <div class="row" style="margin-top:10px">
               ${ph ? `<a class="btn" style="text-decoration:none" href="tel:${ph}">Call</a>` : ''}
               ${videoLink}
@@ -363,7 +406,7 @@
       if (pin.length < 4) return alert('కనీసం 4 అంకెల PIN ఇవ్వండి.');
 
       const videoUrl = String(fd.get('VideoUrl') || '').trim();
-      if (videoUrl && !isSafeUrl(videoUrl)) return alert('సరైన http/https వీడియో లింక్ ఇవ్వండి.');
+      if (videoUrl && !isSafeUrl(videoUrl)) return alert('సరైన వీడియో లింక్ ఇవ్వండి లేదా + నొక్కి గ్యాలరీ నుంచి ఎంచుకోండి.');
 
       const entry = {
         id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -373,6 +416,7 @@
         Area: String(fd.get('Area') || '').trim(),
         Phone: String(fd.get('Phone') || '').replace(/\D/g, ''),
         VideoUrl: videoUrl,
+        VideoName: pickedVideo.form.url === videoUrl ? pickedVideo.form.name : '',
         Notes: String(fd.get('Notes') || '').trim(),
         Verified: 'no',
         PinHash: await hashPin(pin)
@@ -382,6 +426,8 @@
       saveLocal();
       renderCards();
       e.target.reset();
+      pickedVideo.form = { url: '', name: '' };
+      document.getElementById('formVideoInfo').textContent = '';
       alert('సేవ్ అయింది! తర్వాత మీ PIN తో ఎడిట్/డిలీట్ చేసుకోవచ్చు.');
     }
 
@@ -405,6 +451,7 @@
       const ok = await verifyPinForRecord(rec, 'ఎడిట్');
       if (!ok) return;
 
+      pickedVideo.edit = { url: rec.VideoUrl || '', name: rec.VideoName || '' };
       document.getElementById('editId').value = rec.id;
       document.getElementById('editName').value = rec.Name || '';
       fillCategorySelect(document.getElementById('editCategory'), rec.Category || '');
@@ -412,6 +459,7 @@
       document.getElementById('editArea').value = rec.Area || '';
       document.getElementById('editPhone').value = rec.Phone || '';
       document.getElementById('editVideoUrl').value = rec.VideoUrl || '';
+      document.getElementById('editVideoInfo').textContent = rec.VideoName ? `ప్రస్తుత వీడియో: ${rec.VideoName}` : '';
       document.getElementById('editNotes').value = rec.Notes || '';
       document.getElementById('editModal').classList.add('open');
     }
@@ -427,7 +475,7 @@
       if (idx === -1) return;
 
       const videoUrl = document.getElementById('editVideoUrl').value.trim();
-      if (videoUrl && !isSafeUrl(videoUrl)) return alert('సరైన http/https వీడియో లింక్ ఇవ్వండి.');
+      if (videoUrl && !isSafeUrl(videoUrl)) return alert('సరైన వీడియో లింక్ ఇవ్వండి లేదా + నొక్కి గ్యాలరీ నుంచి ఎంచుకోండి.');
 
       records[idx] = {
         ...records[idx],
@@ -437,6 +485,7 @@
         Area: document.getElementById('editArea').value.trim(),
         Phone: document.getElementById('editPhone').value.replace(/\D/g, ''),
         VideoUrl: videoUrl,
+        VideoName: pickedVideo.edit.url === videoUrl ? pickedVideo.edit.name : (records[idx].VideoName || ''),
         Notes: document.getElementById('editNotes').value.trim()
       };
       saveLocal();
@@ -513,4 +562,5 @@
 </body>
 </html>
 
+  
 
