@@ -33,6 +33,11 @@
       color: #0f172a; font-size: 10px; font-weight: 900; line-height: 1.1;
       border: 2px solid #fef3c7; box-shadow: 0 4px 14px rgba(217,119,6,0.4);
     }
+    .re-pill {
+      background: #fef3c7; color: #78350f; border: 2px solid #f59e0b;
+      border-radius: 999px; padding: 9px 15px; font-weight: 800; font-size: 13px;
+      box-shadow: 0 2px 10px rgba(245,158,11,0.28);
+    }
     h1 { margin: 0 0 4px; font-size: 25px; font-weight: 700; }
     .byline { margin: 0 0 8px; font-size: 13px; color: #fcd34d; font-weight: 600; }
     .sub { margin: 0 0 12px; color: #cbd5e1; font-size: 14px; }
@@ -98,6 +103,7 @@
       </div>
       <div class="row">
         <button class="btn-gold" id="installBtn" style="display:none;" onclick="installApp()">Install App</button>
+        <button class="re-pill" onclick="jumpRealEstate()">Real Estate</button>
         <button class="btn-light" id="themeBtn" onclick="toggleTheme()">Light Mode</button>
         <button class="btn-gold" onclick="shareApp()">Share App</button>
         <button class="btn-light" onclick="copyLink()">Copy Link</button>
@@ -208,7 +214,7 @@
   </main>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw14Ks6XeSkUFxRekMi8EO6OnuR3nTU1xwp7jGX2bZ8zVK69IEZ-uAoThmy13XVv2J0/exec';
-    const STORAGE_KEY = 'workbharat_records_v7';
+    const STORAGE_KEY = 'workbharat_records_v8';
     const THEME_KEY = 'workbharat_theme';
     const OWNER_PIN = '2026';
     const CATEGORIES = [
@@ -230,7 +236,7 @@
       { Name:'KK Real Estate Advisory', Category:'Real Estate', District:'Hyderabad', Phone:'9848000010', Area:'Boduppal', Rating:'5', Verified:'Yes', ReferralCount:4, RewardStatus:'Active', Notes:'Open Plots & Building Consultancy', VideoLink:'' },
       { Name:'Ravi Car Driver', Category:'Car Drivers', District:'Warangal', Phone:'9848000006', Area:'Narsampet', Rating:'5', Verified:'Yes', ReferralCount:2, RewardStatus:'Pending', Notes:'Highway & City Driving', VideoLink:'' },
       { Name:'Ramesh Donor', Category:'Blood Donor', District:'Warangal', Phone:'9848000002', Area:'Warangal', Rating:'5', Verified:'Yes', ReferralCount:3, RewardStatus:'Verified', Notes:'Blood Group: O+ (Voluntary)', VideoLink:'' },
-      { Name:' Raju Daily Helper', Category:'Daily Helper', District:'Hyderabad', Phone:'9848000011', Area:'Mallapur', Rating:'4', Verified:'Yes', ReferralCount:1, RewardStatus:'Pending', Notes:'Available for Daily Work', VideoLink:'' }
+      { Name:'Raju Daily Helper', Category:'Daily Helper', District:'Hyderabad', Phone:'9848000011', Area:'Mallapur', Rating:'4', Verified:'Yes', ReferralCount:1, RewardStatus:'Pending', Notes:'Available for Daily Work', VideoLink:'' }
     ];
     let activeCategory = 'All', records = [...SAMPLE_DATA], deferredPrompt;
     function applyTheme(mode) {
@@ -259,6 +265,10 @@
       ).join('');
     }
     function setCategory(c) { activeCategory = c; renderFilters(); renderCards(); }
+    function jumpRealEstate() {
+      setCategory('Real Estate');
+      document.getElementById('cards').scrollIntoView({ behavior:'smooth' });
+    }
     function focusBloodForm() { document.getElementById('categorySelect').value = 'Blood Donor'; document.getElementById('joinSection').scrollIntoView({ behavior:'smooth' }); }
     function updateStats() {
       const b = records.filter(r => String(r.Category||'').toLowerCase().includes('blood')).length;
@@ -325,7 +335,7 @@
       document.getElementById('formStatus').textContent = 'యాడ్ అయింది!'; e.target.reset();
       try { await fetch(API_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(f) }); } catch(_){}
     });
-    const getShareUrl = () => 'https://krishna79222-bot.github.io/WorkBharat/?v=10';
+    const getShareUrl = () => 'https://krishna79222-bot.github.io/WorkBharat/?v=11';
     function copyLink() { navigator.clipboard?.writeText(getShareUrl()); alert('లింక్ కాపీ అయింది!'); }
     function shareApp() { const u = getShareUrl(); navigator.share ? navigator.share({title:'WorkBharat',url:u}).catch(()=>{}) : window.open(`https://wa.me/?text=${encodeURIComponent(u)}`,'_blank'); }
     function toggleOwner() { document.getElementById('ownerPanel').classList.toggle('hidden'); }
