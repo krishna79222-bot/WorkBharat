@@ -43,7 +43,69 @@
     .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:14px;z-index:999}
     .modal-backdrop.open{display:flex}
     .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:520px;width:100%}
-    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}/* Edit Modal Mobile Fix */
+.edit-modal, .modal-card, .modal-dialog {
+  max-width: 96vw;
+  max-height: 88vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.edit-grid, .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .edit-grid, .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.video-gallery-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.video-gallery-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gallery-plus-btn {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid #f59e0b;
+  background: #1e293b;
+  color: #fbbf24;
+  font-size: 24px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Always-visible Install App button */
+#installAppBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #16a34a;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
   </style>
 </head>
 <body>
