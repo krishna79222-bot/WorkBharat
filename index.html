@@ -624,7 +624,49 @@
       populateDistrictDropdowns();
       renderFilters();
       renderCards();
-    })();
+    })();let deferredInstallPrompt = null;
+const installAppBtn = document.getElementById('installAppBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installAppBtn) installAppBtn.textContent = 'Install App';
+});
+
+installAppBtn?.addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    return;
+  }
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  alert(
+    isStandalone
+      ? 'WorkBharat ఇప్పటికే మీ ఫోన్‌లో ఇన్‌స్టాల్ అయి ఉంది.'
+      : 'Chrome లో పైన ⋮ (మూడు చుక్కలు) నొక్కి "Install app" లేదా "Add to Home screen" ఎంచుకోండి.'
+  );
+});
+
+const editModalEl = document.getElementById('editModal');
+const editGalleryPlusBtn = editModalEl?.querySelector('.gallery-plus-btn, .plus-btn');
+const editVideoFileInput = document.getElementById('editVideoFile');
+const editVideoUrlInput = document.getElementById('editVideoUrl');
+const editVideoInfoEl = document.getElementById('editVideoInfo');
+
+editGalleryPlusBtn?.addEventListener('click', () => editVideoFileInput?.click());
+
+editVideoFileInput?.addEventListener('change', () => {
+  const file = editVideoFileInput.files?.[0];
+  if (!file) return;
+  if (editVideoInfoEl) {
+    editVideoInfoEl.textContent = `ఎంచుకున్న ఫైల్: ${file.name}`;
+  }
+  if (editVideoUrlInput && !editVideoUrlInput.value.startsWith('http')) {
+    editVideoUrlInput.placeholder = file.name;
+  }
+});
+
   </script>
 </body>
 </html>
