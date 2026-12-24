@@ -205,7 +205,12 @@
           <select id="editDistrict" required></select>
           <input id="editArea" placeholder="ఏరియా / మండలం *" required />
           <input id="editPhone" placeholder="ఫోన్ నంబర్ *" required />
-          <div class="video-row">
+          <div class="video-row"><div class="video-row video-gallery-row">
+  <input id="editVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + నొక్కి గ్యాలరీ" />
+  <button type="button" class="plus-btn gallery-plus-btn" title="గ్యాలరీ నుండి" aria-label="Gallery">+</button>
+  <input type="file" id="editVideoFile" accept="video/*" style="display:none" />
+</div>
+
             <input id="editVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + గ్యాలరీ" />
             <button type="button" class="plus-btn" title="గ్యాలరీ నుండి వీడియో ఎంచుకోండి" onclick="document.getElementById('editVideoFile').click()">+</button>
             <input type="file" id="editVideoFile" accept="video/*" style="display:none" onchange="handleVideoPick(this, 'edit')" />
