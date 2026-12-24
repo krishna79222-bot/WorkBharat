@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="te">
 <head>
@@ -29,8 +30,8 @@
     .search-controls{display:flex;flex-wrap:wrap;gap:8px}
     select,input,textarea{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
     .search-box{flex:1;min-width:220px}
-    .video-row{display:flex;gap:8px;align-items:center}
-    .video-row input[type="url"]{flex:1;min-width:0}
+    .video-row{display:flex;gap:8px;align-items:center;width:100%}
+    .video-row input[type="url"],.video-row input[type="text"]{flex:1 1 auto;min-width:0}
     .blood-box{background:linear-gradient(135deg,#7f1d1d,#450a0a);color:#fff;border:1px solid #dc2626;border-radius:16px;padding:16px;margin:14px 0}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -42,70 +43,13 @@
     .verified{background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.4)}
     .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:14px;z-index:999}
     .modal-backdrop.open{display:flex}
-    .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:520px;width:100%}
-    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}/* Edit Modal Mobile Fix */
-.edit-modal, .modal-card, .modal-dialog {
-  max-width: 96vw;
-  max-height: 88vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-.edit-grid, .form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-@media (max-width: 768px) {
-  .edit-grid, .form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.video-gallery-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-
-.video-gallery-row input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.gallery-plus-btn {
-  flex: 0 0 46px;
-  width: 46px;
-  height: 46px;
-  border-radius: 10px;
-  border: 1px solid #f59e0b;
-  background: #1e293b;
-  color: #fbbf24;
-  font-size: 24px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-/* Always-visible Install App button */
-#installAppBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #16a34a;
-  color: #fff;
-  border: 0;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
+    .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;overflow-x:hidden}
+    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:768px){
+      .modal-grid{grid-template-columns:1fr}
+    }
+    .gallery-plus-btn{flex:0 0 46px;width:46px;height:46px;border-radius:10px;border:1px solid #f59e0b;background:#1e293b;color:#fbbf24;font-size:24px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+    #installAppBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
   </style>
 </head>
 <body>
@@ -128,6 +72,7 @@
       </div>
       <div class="row" style="margin-top:10px">
         <button class="btn" type="button" onclick="setCategory('Real Estate')">Real Estate</button>
+        <button id="installAppBtn" type="button">Install App</button>
         <button class="btn secondary" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
         <button class="btn" type="button" style="background:#ea580c;color:#fff" onclick="shareApp()">Share App</button>
         <button class="btn secondary" type="button" onclick="copyLink()">Copy Link</button>
@@ -180,7 +125,7 @@
         <div class="video-row">
           <input name="VideoUrl" id="formVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + నొక్కి గ్యాలరీ" />
           <button type="button" class="plus-btn" title="గ్యాలరీ నుండి వీడియో ఎంచుకోండి" onclick="document.getElementById('formVideoFile').click()">+</button>
-          <input type="file" id="formVideoFile" accept="video/*" style="display:none" onchange="handleVideoPick(this, 'form')" />
+          <input type="file" id="formVideoFile" accept="video/*,image/*" style="display:none" onchange="handleVideoPick(this, 'form')" />
         </div>
         <input name="EntryPin" id="entryPin" type="password" inputmode="numeric" maxlength="6" placeholder="4-అంకెల PIN (ఎడిట్/డిలీట్ కోసం) *" required />
         <div id="formVideoInfo" class="muted full"></div>
@@ -205,15 +150,10 @@
           <select id="editDistrict" required></select>
           <input id="editArea" placeholder="ఏరియా / మండలం *" required />
           <input id="editPhone" placeholder="ఫోన్ నంబర్ *" required />
-          <div class="video-row"><div class="video-row video-gallery-row">
-  <input id="editVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + నొక్కి గ్యాలరీ" />
-  <button type="button" class="plus-btn gallery-plus-btn" title="గ్యాలరీ నుండి" aria-label="Gallery">+</button>
-  <input type="file" id="editVideoFile" accept="video/*" style="display:none" />
-</div>
-
-            <input id="editVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + గ్యాలరీ" />
-            <button type="button" class="plus-btn" title="గ్యాలరీ నుండి వీడియో ఎంచుకోండి" onclick="document.getElementById('editVideoFile').click()">+</button>
-            <input type="file" id="editVideoFile" accept="video/*" style="display:none" onchange="handleVideoPick(this, 'edit')" />
+          <div class="video-row full">
+            <input id="editVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + నొక్కి గ్యాలరీ" />
+            <button id="editGalleryPlusBtn" type="button" class="gallery-plus-btn" title="గ్యాలరీ నుండి వీడియో ఎంచుకోండి" aria-label="Gallery">+</button>
+            <input type="file" id="editVideoFile" accept="video/*,image/*" style="display:none" onchange="handleVideoPick(this, 'edit')" />
           </div>
           <div id="editVideoInfo" class="muted full"></div>
           <textarea id="editNotes" class="full" rows="2" placeholder="అదనపు వివరాలు"></textarea>
@@ -280,6 +220,7 @@
     let activeState = 'All';
     let records = loadLocal();
     let pickedVideo = { form: { url: '', name: '' }, edit: { url: '', name: '' } };
+    let deferredInstallPrompt = null;
 
     function loadLocal() {
       try {
@@ -526,6 +467,7 @@
       document.getElementById('editArea').value = rec.Area || '';
       document.getElementById('editPhone').value = rec.Phone || '';
       document.getElementById('editVideoUrl').value = rec.VideoUrl || '';
+      document.getElementById('editVideoFile').value = '';
       document.getElementById('editVideoInfo').textContent = rec.VideoName ? `ప్రస్తుత వీడియో: ${rec.VideoName}` : '';
       document.getElementById('editNotes').value = rec.Notes || '';
       document.getElementById('editModal').classList.add('open');
@@ -616,6 +558,33 @@
       a.click();
     }
 
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.textContent = 'Install App';
+    });
+
+    document.getElementById('installAppBtn')?.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      alert(
+        isStandalone
+          ? 'WorkBharat ఇప్పటికే మీ ఫోన్‌లో ఇన్‌స్టాల్ అయి ఉంది.'
+          : 'Chrome లో పైన ⋮ (మూడు చుక్కలు) నొక్కి "Install app" లేదా "Add to Home screen" ఎంచుకోండి.'
+      );
+    });
+
+    document.getElementById('editGalleryPlusBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('editVideoFile')?.click();
+    });
+
     (function init() {
       if (localStorage.getItem(THEME_KEY) === 'light') {
         document.body.classList.add('light-mode');
@@ -624,52 +593,8 @@
       populateDistrictDropdowns();
       renderFilters();
       renderCards();
-    })();let deferredInstallPrompt = null;
-const installAppBtn = document.getElementById('installAppBtn');
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  if (installAppBtn) installAppBtn.textContent = 'Install App';
-});
-
-installAppBtn?.addEventListener('click', async () => {
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    return;
-  }
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  alert(
-    isStandalone
-      ? 'WorkBharat ఇప్పటికే మీ ఫోన్‌లో ఇన్‌స్టాల్ అయి ఉంది.'
-      : 'Chrome లో పైన ⋮ (మూడు చుక్కలు) నొక్కి "Install app" లేదా "Add to Home screen" ఎంచుకోండి.'
-  );
-});
-
-const editModalEl = document.getElementById('editModal');
-const editGalleryPlusBtn = editModalEl?.querySelector('.gallery-plus-btn, .plus-btn');
-const editVideoFileInput = document.getElementById('editVideoFile');
-const editVideoUrlInput = document.getElementById('editVideoUrl');
-const editVideoInfoEl = document.getElementById('editVideoInfo');
-
-editGalleryPlusBtn?.addEventListener('click', () => editVideoFileInput?.click());
-
-editVideoFileInput?.addEventListener('change', () => {
-  const file = editVideoFileInput.files?.[0];
-  if (!file) return;
-  if (editVideoInfoEl) {
-    editVideoInfoEl.textContent = `ఎంచుకున్న ఫైల్: ${file.name}`;
-  }
-  if (editVideoUrlInput && !editVideoUrlInput.value.startsWith('http')) {
-    editVideoUrlInput.placeholder = file.name;
-  }
-});
-
+    })();
   </script>
 </body>
 </html>
-
-  
 
