@@ -71,6 +71,7 @@
         <span class="badge">Total: <strong id="statTotal">0</strong></span>
         <span class="badge">Verified: <strong id="statVerified">0</strong></span>
         <span class="badge">Blood Donors: <strong id="statBlood">0</strong></span>
+        <span class="badge" id="syncStatus">Sync: Ready</span>
       </div>
       <div class="row" style="margin-top:10px">
         <button class="btn" type="button" onclick="setCategory('Real Estate')">Real Estate</button>
@@ -169,10 +170,10 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw14Ks6XesKUFxRekMi8E06oNuR3nTU1xwp7jGX2bZ8zVK69IEz-uA/exec';
-    const STORAGE_KEY = 'workbharat_records_v8';
+    const STORAGE_KEY = 'workbharat_records_v9';
     const THEME_KEY = 'workbharat_theme';
     const OWNER_PIN = '2026';
-    const SW_VERSION = 'workbharat-v20261225_3';
+    const SW_VERSION = 'workbharat-v20261225_9';
 
     const CATEGORIES = [
       'All','Tiles & Granite','Painter','Electrician','Plumber',
@@ -224,6 +225,11 @@
     let pickedVideo = { form: { url: '', name: '' }, edit: { url: '', name: '' } };
     let deferredInstallPrompt = null;
 
+    function setSyncStatus(text) {
+      const el = document.getElementById('syncStatus');
+      if (el) el.textContent = text;
+    }
+
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -242,6 +248,62 @@
       } catch {
         const slim = records.map(r => (r.VideoUrl && r.VideoUrl.startsWith('blob:')) ? { ...r, VideoUrl: '' } : r);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      }
+    }
+
+    function normalizeRecord(r, idx = 0) {
+      const safeVideo = (r.VideoUrl && String(r.VideoUrl).startsWith('blob:')) ? '' : String(r.VideoUrl || '');
+      return {
+        id: String(r.id || `rec_sheet_${idx}_${r.Phone || ''}`),
+        Name: String(r.Name || '').trim(),
+        Category: String(r.Category || 'Others').trim(),
+        District: String(r.District || '').trim(),
+        Area: String(r.Area || '').trim(),
+        Phone: String(r.Phone || '').replace(/\D/g, ''),
+        VideoUrl: safeVideo,
+        VideoName: String(r.VideoName || ''),
+        Notes: String(r.Notes || ''),
+        Verified: String(r.Verified || 'no').toLowerCase() === 'yes' ? 'yes' : 'no',
+        PinHash: String(r.PinHash || '')
+      };
+    }
+
+    async function apiRequest(payload) {
+      if (!API_URL || API_URL.includes('PASTE_')) return null;
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Network error');
+      return await res.json();
+    }
+
+    async function fetchCloudRecords() {
+      if (!API_URL || API_URL.includes('PASTE_')) return;
+      setSyncStatus('Sync: Loading...');
+      try {
+        const res = await fetch(`${API_URL}?action=list&t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        const remoteList = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
+        if (remoteList.length) {
+          const byId = new Map();
+          remoteList.forEach((item, i) => {
+            const norm = normalizeRecord(item, i);
+            if (norm.Name) byId.set(norm.id, norm);
+          });
+          records.forEach((localRec) => {
+            if (!byId.has(localRec.id) && localRec.PinHash) {
+              byId.set(localRec.id, localRec);
+            }
+          });
+          records = Array.from(byId.values());
+          saveLocal();
+          renderCards();
+        }
+        setSyncStatus('Sync: Live');
+      } catch {
+        setSyncStatus('Sync: Local only');
       }
     }
 
@@ -267,10 +329,10 @@
       pickedVideo[target] = { url: blobUrl, name: file.name };
       if (target === 'form') {
         document.getElementById('formVideoUrl').value = blobUrl;
-        document.getElementById('formVideoInfo').textContent = `గ్యాలరీ వీడియో: ${file.name}`;
+        document.getElementById('formVideoInfo').textContent = `గ్యాలరీ వీడియో (ఈ ఫోన్‌లో మాత్రమే): ${file.name}`;
       } else {
         document.getElementById('editVideoUrl').value = blobUrl;
-        document.getElementById('editVideoInfo').textContent = `గ్యాలరీ వీడియో: ${file.name}`;
+        document.getElementById('editVideoInfo').textContent = `గ్యాలరీ వీడియో (ఈ ఫోన్‌లో మాత్రమే): ${file.name}`;
       }
     }
 
@@ -385,7 +447,7 @@
         const isBlood = String(r.Category || '').toLowerCase().includes('blood');
         const isVerified = String(r.Verified || '').toLowerCase() === 'yes';
         const dist = detectDistrict(r);
-        const videoLink = isSafeUrl(r.VideoUrl)
+        const videoLink = (isSafeUrl(r.VideoUrl) && !String(r.VideoUrl).startsWith('blob:'))
           ? `<a class="btn secondary" style="text-decoration:none" target="_blank" rel="noopener" href="${escapeHtml(r.VideoUrl)}">Watch Video</a>`
           : '';
         return `
@@ -425,7 +487,7 @@
         District: String(fd.get('District') || '').trim(),
         Area: String(fd.get('Area') || '').trim(),
         Phone: String(fd.get('Phone') || '').replace(/\D/g, ''),
-        VideoUrl: videoUrl,
+        VideoUrl: videoUrl.startsWith('blob:') ? '' : videoUrl,
         VideoName: pickedVideo.form.url === videoUrl ? pickedVideo.form.name : '',
         Notes: String(fd.get('Notes') || '').trim(),
         Verified: 'no',
@@ -438,7 +500,16 @@
       e.target.reset();
       pickedVideo.form = { url: '', name: '' };
       document.getElementById('formVideoInfo').textContent = '';
-      alert('సేవ్ అయింది! తర్వాత మీ PIN తో ఎడిట్/డిలీట్ చేసుకోవచ్చు.');
+
+      try {
+        setSyncStatus('Sync: Saving...');
+        await apiRequest({ action: 'add', record: entry });
+        await fetchCloudRecords();
+        alert('సేవ్ అయింది! అందరి ఫోన్లలోనూ కనిపిస్తుంది.');
+      } catch {
+        setSyncStatus('Sync: Pending');
+        alert('ఈ ఫోన్‌లో సేవ్ అయింది. నెట్‌వర్క్ రాగానే షీట్ సింక్ అవుతుంది.');
+      }
     }
 
     async function verifyPinForRecord(record, actionText) {
@@ -479,7 +550,7 @@
       document.getElementById('editModal').classList.remove('open');
     }
 
-    function saveEdit(e) {
+    async function saveEdit(e) {
       e.preventDefault();
       const id = document.getElementById('editId').value;
       const idx = records.findIndex(r => r.id === id);
@@ -488,31 +559,43 @@
       const videoUrl = document.getElementById('editVideoUrl').value.trim();
       if (videoUrl && !isSafeUrl(videoUrl)) return alert('సరైన వీడియో లింక్ ఇవ్వండి లేదా + నొక్కి గ్యాలరీ నుంచి ఎంచుకోండి.');
 
-      records[idx] = {
+      const updated = {
         ...records[idx],
         Name: document.getElementById('editName').value.trim(),
         Category: document.getElementById('editCategory').value,
         District: document.getElementById('editDistrict').value,
         Area: document.getElementById('editArea').value.trim(),
         Phone: document.getElementById('editPhone').value.replace(/\D/g, ''),
-        VideoUrl: videoUrl,
+        VideoUrl: videoUrl.startsWith('blob:') ? '' : videoUrl,
         VideoName: pickedVideo.edit.url === videoUrl ? pickedVideo.edit.name : (records[idx].VideoName || ''),
         Notes: document.getElementById('editNotes').value.trim()
       };
+      records[idx] = updated;
       saveLocal();
       closeEditModal();
       renderCards();
+
+      try {
+        await apiRequest({ action: 'update', record: updated });
+        await fetchCloudRecords();
+      } catch {}
       alert('వివరాలు అప్‌డేట్ అయ్యాయి!');
     }
 
     async function deleteOwnOrAdmin(id) {
       const idx = records.findIndex(r => r.id === id);
       if (idx === -1) return alert('రికార్డు దొరకలేదు.');
-      const ok = await verifyPinForRecord(records[idx], 'డిలీట్');
+      const target = records[idx];
+      const ok = await verifyPinForRecord(target, 'డిలీట్');
       if (!ok) return;
       records.splice(idx, 1);
       saveLocal();
       renderCards();
+
+      try {
+        await apiRequest({ action: 'delete', id: target.id });
+        await fetchCloudRecords();
+      } catch {}
       alert('డిలీట్ అయింది.');
     }
 
@@ -614,6 +697,7 @@
       renderFilters();
       renderCards();
       registerServiceWorker();
+      fetchCloudRecords();
     })();
   </script>
 </body>
