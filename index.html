@@ -303,8 +303,8 @@
           renderCards();
         }
         setSyncStatus('Sync: Live');
-      } catch {
-        setSyncStatus('Sync: Local only');
+     } catch (err) {
+        setSyncStatus('Sync: Err ' + String(err && err.message ? err.message : err).slice(0, 22));
       }
     }
 
