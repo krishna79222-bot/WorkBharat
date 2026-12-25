@@ -1,167 +1,148 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="te">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>WorkBharat — వర్క్ భారత్ | KK Creations</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkBharat — వర్క్ భారత్</title>
   <style>
-    :root{--bg:#0b1020;--card:#121933;--text:#eef2ff;--muted:#9fb0d8;--accent:#f59e0b;--accent2:#22c55e;--danger:#ef4444;--line:#24315c}
-    body.light-mode{--bg:#f4f6fb;--card:#ffffff;--text:#0f172a;--muted:#475569;--line:#cbd5e1}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-    header{padding:16px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#111936,#1e293b)}
-    body.light-mode header{background:linear-gradient(135deg,#fff,#e2e8f0)}
-    .wrap{max-width:1100px;margin:0 auto;padding:14px}
-    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .kk-logo{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde047,#f59e0b 65%,#b45309);color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:2px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(245,158,11,.35);flex-shrink:0}
-    .kk-logo span:first-child{font-size:18px;line-height:1}
-    .kk-logo span:last-child{font-size:9px;letter-spacing:.3px;margin-top:2px}
-    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px}
-    .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:#111}
-    .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
-    .btn.green{background:var(--accent2);color:#062812}
-    .btn.danger{background:var(--danger);color:#fff}
-    .plus-btn{width:42px;height:42px;border-radius:10px;border:1px solid var(--accent);background:rgba(245,158,11,.18);color:#fbbf24;font-size:22px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-    .toolbar{display:flex;flex-direction:column;gap:10px;margin:14px 0}
-    .filters{display:flex;flex-wrap:wrap;gap:6px}
-    .chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:13px}
-    .chip.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
-    .search-controls{display:flex;flex-wrap:wrap;gap:8px}
-    select,input,textarea{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
-    .search-box{flex:1;min-width:220px}
-    .video-row{display:flex;gap:8px;align-items:center;width:100%}
-    .video-row input[type="url"],.video-row input[type="text"]{flex:1 1 auto;min-width:0}
-    .blood-box{background:linear-gradient(135deg,#7f1d1d,#450a0a);color:#fff;border:1px solid #dc2626;border-radius:16px;padding:16px;margin:14px 0}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-    .blood-card{border-color:#ef4444}
-    .muted{color:var(--muted);font-size:13px}
-    form.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-    .full{grid-column:1/-1}
-    .pill{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
-    .verified{background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.4)}
-    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:14px;z-index:999}
-    .modal-backdrop.open{display:flex}
-    .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;overflow-x:hidden}
-    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    @media (max-width:768px){
-      .modal-grid{grid-template-columns:1fr}
+    :root {
+      --bg: #0b1220;
+      --card: #131d31;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #24324d;
     }
-    .gallery-plus-btn{flex:0 0 46px;width:46px;height:46px;border-radius:10px;border:1px solid #f59e0b;background:#1e293b;color:#fbbf24;font-size:24px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-    #installAppBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+    body.light {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, input, select, textarea {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #06121f; border: none; }
+    .donor-box {
+      background: #7f1d1d;
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip.active { background: var(--accent); color: #06121f; border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <div class="row" style="gap:12px">
-        <div class="kk-logo" title="KK Creations">
-          <span>KK</span>
-          <span>Creations</span>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1 style="margin:0;font-size:22px;">WorkBharat — వర్క్ భారత్</h1>
+        <div class="muted">by Krishna Kumar • నమ్మకమైన లోకల్ వర్కర్లు, రక్తదాతలు &amp; రిఫరల్ నెట్‌వర్క్</div>
+        <div class="badges">
+          <span class="badge" id="statTotal">Total: 0</span>
+          <span class="badge" id="statVerified">Verified: 0</span>
+          <span class="badge" id="statDonors">Blood Donors: 0</span>
+          <span class="badge" id="syncStatus">Sync: Local only</span>
         </div>
-        <div>
-          <h1 style="margin:0 0 2px">WorkBharat — వర్క్ భారత్</h1>
-          <div class="muted">by Krishna Kumar • నమ్మకమైన లోకల్ వర్కర్లు, ఆప్షనల్ రక్తదాతలు & రిఫరల్ నెట్‌వర్క్</div>
-        </div>
       </div>
-      <div class="row" style="margin-top:12px">
-        <span class="badge">Total: <strong id="statTotal">0</strong></span>
-        <span class="badge">Verified: <strong id="statVerified">0</strong></span>
-        <span class="badge">Blood Donors: <strong id="statBlood">0</strong></span>
-        <span class="badge" id="syncStatus">Sync: Ready</span>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn" type="button" onclick="setCategory('Real Estate')">Real Estate</button>
-        <button id="installAppBtn" type="button">Install App</button>
-        <button class="btn secondary" type="button" onclick="toggleTheme()" id="themeBtn">Light Mode</button>
-        <button class="btn" type="button" style="background:#ea580c;color:#fff" onclick="shareApp()">Share App</button>
-        <button class="btn secondary" type="button" onclick="copyLink()">Copy Link</button>
-        <button class="btn secondary" type="button" onclick="forceRefresh()">Force Refresh</button>
-        <button class="btn secondary" type="button" onclick="ownerReview()">Owner Review</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="blood-box">
-      <h2 style="margin:0 0 6px">Blood Donor (మీకు ఇష్టమైతేనే)</h2>
-      <span class="badge" style="background:rgba(0,0,0,.3)"><span id="bloodBoxCount">0</span> Available</span>
-      <p style="margin:8px 0 12px">పూర్తిగా మీ ఇష్టం — అత్యవసర సమయంలో సహాయం చేయాలనుకుంటే Blood Donor గా నమోదు అవ్వండి.</p>
-      <div class="row">
-        <button class="btn secondary" style="background:#fff;color:#111" type="button" onclick="setCategory('Blood Donor')">View Blood Donors</button>
-        <button class="btn danger" type="button" onclick="focusBloodForm()">ఇష్టమైతే నమోదు అవ్వండి</button>
-      </div>
-    </section>
-
-    <div class="toolbar">
-      <div class="filters" id="filters"></div>
-      <div class="search-controls">
-        <div class="row" style="width:100%;gap:6px">
-          <button type="button" id="stateAllBtn" class="chip active" onclick="setStateFilter('All')">All States</button>
-          <button type="button" id="stateTsBtn" class="chip" onclick="setStateFilter('Telangana')">తెలంగాణ (TS)</button>
-          <button type="button" id="stateApBtn" class="chip" onclick="setStateFilter('Andhra Pradesh')">ఆంధ్రప్రదేశ్ (AP)</button>
-        </div>
-        <select id="districtFilter" onchange="renderCards()">
-          <option value="All">All Districts (అన్ని జిల్లాలు)</option>
-        </select>
-        <input id="searchInput" class="search-box" placeholder="డిస్ట్రిక్ట్, ఏరియా లేదా పేరు సెర్చ్..." oninput="renderCards()" />
+      <div class="actions">
+        <button id="btnTheme">Light Mode</button>
+        <button id="btnRefresh" class="primary">Force Refresh</button>
       </div>
     </div>
 
-    <div class="grid" id="cards"></div>
+    <div class="donor-box">
+      <div style="font-size:18px;font-weight:700;">Blood Donor (మీకు ఇష్టమైతేనే)</div>
+      <div id="donorCountText" style="margin:4px 0 8px;">0 Available</div>
+      <div style="font-size:14px;opacity:0.95;">పూర్తిగా మీ ఇష్టం — అత్యవసర సమయంలో సహాయం చేయాలనుకుంటే Blood Donor గా నమోదు అవ్వండి.</div>
+    </div>
 
-    <section style="margin-top:24px">
-      <h2 style="margin:0 0 8px">Join WorkBharat — నమోదు / రిఫరల్ ఫామ్</h2>
-      <form class="panel" id="joinForm" onsubmit="submitForm(event)">
-        <input name="Name" placeholder="పేరు / సంస్థ పేరు *" required />
-        <select name="Category" id="categorySelect" required>
-          <option value="">కేటగిరీ ఎంచుకోండి *</option>
-        </select>
-        <select name="District" id="districtSelect" required>
-          <option value="">డిస్ట్రిక్ట్ ఎంచుకోండి *</option>
-        </select>
-        <input name="Area" placeholder="ఏరియా / మండలం (ఉదా: Boduppal, Kadapa) *" required />
-        <input name="Phone" placeholder="ఫోన్ నంబర్ *" required />
-        <div class="video-row">
-          <input name="VideoUrl" id="formVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + నొక్కి గ్యాలరీ" />
-          <button type="button" class="plus-btn" title="గ్యాలరీ నుండి వీడియో ఎంచుకోండి" onclick="document.getElementById('formVideoFile').click()">+</button>
-          <input type="file" id="formVideoFile" accept="video/*,image/*" style="display:none" onchange="handleVideoPick(this, 'form')" />
-        </div>
-        <input name="EntryPin" id="entryPin" type="password" inputmode="numeric" maxlength="6" placeholder="4-అంకెల PIN (ఎడిట్/డిలీట్ కోసం) *" required />
-        <div id="formVideoInfo" class="muted full"></div>
-        <input name="Notes" class="full" placeholder="అదనపు వివరాలు / అనుభవం / బ్లడ్ గ్రూప్" />
-        <div class="full row">
-          <button class="btn green" type="submit">Submit & Save</button>
-          <button class="btn secondary" type="button" onclick="exportCsv()">Export CSV</button>
-        </div>
-      </form>
-    </section>
-  </main>
+    <div class="filters" id="categoryChips"></div>
+    <div class="grid" id="cardsGrid"></div>
 
-  <div class="modal-backdrop" id="editModal">
-    <div class="modal">
-      <h3 style="margin:0 0 10px">వివరాలు ఎడిట్ చేయండి</h3>
-      <form onsubmit="saveEdit(event)">
-        <input type="hidden" id="editId" />
-        <div class="modal-grid">
-          <input id="editName" placeholder="పేరు / సంస్థ పేరు *" required />
-          <select id="editCategory" required></select>
-          <select id="editDistrict" required></select>
-          <input id="editArea" placeholder="ఏరియా / మండలం *" required />
-          <input id="editPhone" placeholder="ఫోన్ నంబర్ *" required />
-          <div class="video-row full">
-            <input id="editVideoUrl" type="url" placeholder="వీడియో లింక్ లేదా + నొక్కి గ్యాలరీ" />
-            <button id="editGalleryPlusBtn" type="button" class="gallery-plus-btn" title="గ్యాలరీ నుండి వీడియో ఎంచుకోండి" aria-label="Gallery">+</button>
-            <input type="file" id="editVideoFile" accept="video/*,image/*" style="display:none" onchange="handleVideoPick(this, 'edit')" />
-          </div>
-          <div id="editVideoInfo" class="muted full"></div>
-          <textarea id="editNotes" class="full" rows="2" placeholder="అదనపు వివరాలు"></textarea>
+    <div class="panel" id="addPanel">
+      <h3 style="margin-top:0;">Join WorkBharat — నమోదు / రిఫరల్ ఫామ్</h3>
+      <form id="recordForm">
+        <input type="hidden" id="recId" />
+        <div class="form-grid">
+          <input id="recName" placeholder="పేరు / సంస్థ పేరు *" required />
+          <select id="recCategory" required></select>
+          <input id="recDistrict" placeholder="జిల్లా (District)" />
+          <input id="recArea" placeholder="ఏరియా (Area)" />
+          <input id="recPhone" placeholder="ఫోన్ నంబర్" />
+          <input id="recVideoUrl" placeholder="Video URL" />
+          <input id="recVideoName" placeholder="Video Name" />
+          <input id="recPin" type="password" placeholder="4-Digit PIN (Edit/Delete)" />
         </div>
-        <div class="row" style="margin-top:12px;justify-content:flex-end">
-          <button type="button" class="btn secondary" onclick="closeEditModal()">Cancel</button>
-          <button type="submit" class="btn green">Save Changes</button>
+        <textarea id="recNotes" rows="2" placeholder="వివరాలు / Notes" style="width:100%;margin-top:10px;"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="primary">Save Changes</button>
+          <button type="button" id="btnResetForm">Clear</button>
         </div>
       </form>
     </div>
@@ -169,555 +150,294 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzP28TgdD_dk0IYIrM33xQcMoEmL8Jl3B0-qs2tvd1Rdmq9gfmqZRmSTZdoD_FpPKyxFQ/exec';
-
     const STORAGE_KEY = 'workbharat_records_v11';
     const THEME_KEY = 'workbharat_theme';
     const OWNER_PIN = '2026';
     const SW_VERSION = 'workbharat-v20261225_11';
 
     const CATEGORIES = [
-      'All','Tiles & Granite','Painter','Electrician','Plumber',
-      'Car Drivers','Self Drive Cars','False Ceiling','Mechanic',
-      'Real Estate','Blood Donor','Daily Helper','Others'
-    ];
-
-    const STATE_DISTRICTS = {
-      'Telangana': [
-        'Adilabad','Bhadradri Kothagudem','Hanumakonda','Hyderabad','Jagtial',
-        'Jangaon','Jayashankar Bhupalpally','Jogulamba Gadwal','Kamareddy',
-        'Karimnagar','Khammam','Kumuram Bheem','Mahabubabad','Mahabubnagar',
-        'Mancherial','Medak','Medchal-Malkajgiri','Mulugu','Nagarkurnool',
-        'Nalgonda','Narayanpet','Nirmal','Nizamabad','Peddapalli',
-        'Rajanna Sircilla','Rangareddy','Sangareddy','Siddipet','Suryapet',
-        'Vikarabad','Wanaparthy','Warangal','Yadadri Bhuvanagiri'
-      ],
-      'Andhra Pradesh': [
-        'Alluri Sitharama Raju','Anakapalli','Ananthapuramu','Annamayya',
-        'Bapatla','Chittoor','Dr. B.R. Ambedkar Konaseema','East Godavari',
-        'Eluru','Guntur','Kakinada','Krishna','Kurnool','Nandyal','NTR',
-        'Palnadu','Parvathipuram Manyam','Prakasam','SPSR Nellore',
-        'Sri Sathya Sai','Srikakulam','Tirupati','Visakhapatnam',
-        'Vizianagaram','West Godavari','YSR Kadapa'
-      ]
-    };
-
-    const DISTRICT_AREAS = {
-      'Hyderabad': ['boduppal','uppal','mallapur','peerzadiguda','secunderabad','lb nagar','hyderabad'],
-      'Medchal-Malkajgiri': ['boduppal','uppal','medchal','malkajgiri','ghatkesar','alwal'],
-      'Rangareddy': ['shamshabad','vanasthalipuram','saroornagar','hayathnagar','rangareddy'],
-      'Warangal': ['warangal','narsampet','wardhannapet','parkal','వరంగల్'],
-      'Hanumakonda': ['hanumakonda','kazipet','subedari','హనుమకొండ','కాజీపేట'],
-      'Jangaon': ['jangaon','pembarthi','station ghanpur','జనగాం','పెంబర్తి'],
-      'YSR Kadapa': ['kadapa','proddatur','pulivendula','కడప']
-    };
-
-    const SAMPLE_DATA = [
-      { id:'rec_1', Name:'Krishna Tiles & Granite', Category:'Tiles & Granite', District:'Hyderabad', Area:'Boduppal', Phone:'9848000001', Verified:'yes', VideoUrl:'', VideoName:'', Notes:'Granite & tile work' },
-      { id:'rec_2', Name:'KK Real Estate Advisory', Category:'Real Estate', District:'Hyderabad', Area:'Boduppal', Phone:'9848000010', Verified:'yes', VideoUrl:'', VideoName:'', Notes:'Plots & G+1 consultancy' },
-      { id:'rec_3', Name:'Ravi Car Driver', Category:'Car Drivers', District:'Warangal', Area:'Narsampet', Phone:'9848000006', Verified:'no', VideoUrl:'', VideoName:'', Notes:'Highway & local driving' },
-      { id:'rec_4', Name:'Ramesh Donor', Category:'Blood Donor', District:'Warangal', Area:'Warangal', Phone:'9848000002', Verified:'yes', VideoUrl:'', VideoName:'', Notes:'O+ Emergency' },
-      { id:'rec_5', Name:'Raju Daily Helper', Category:'Daily Helper', District:'Hyderabad', Area:'Mallapur', Phone:'9848000011', Verified:'no', VideoUrl:'', VideoName:'', Notes:'Site helper' }
+      'All', 'Tiles & Granite', 'Marble', 'Painter', 'Electrician', 'Plumber',
+      'Car Drivers', 'Self Drive Cars', 'False Ceiling', 'Mechanic',
+      'Real Estate', 'Blood Donor', 'Daily Helper', 'Others'
     ];
 
     let activeCategory = 'All';
-    let activeState = 'All';
     let records = loadLocal();
-    let pickedVideo = { form: { url: '', name: '' }, edit: { url: '', name: '' } };
-    let deferredInstallPrompt = null;
 
     function setSyncStatus(text) {
       const el = document.getElementById('syncStatus');
       if (el) el.textContent = text;
     }
 
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function hashPin(pin) {
+      return btoa(unescape(encodeURIComponent(String(pin || ''))));
+    }
+
+    function normalizeCategory(cat) {
+      const raw = String(cat || '').trim().toLowerCase();
+      if (!raw) return 'Others';
+      if (raw.includes('tile') || raw.includes('granite')) return 'Tiles & Granite';
+      if (raw.includes('marble')) return 'Marble';
+      if (raw.includes('paint')) return 'Painter';
+      if (raw.includes('elect')) return 'Electrician';
+      if (raw.includes('plumb')) return 'Plumber';
+      if (raw.includes('self')) return 'Self Drive Cars';
+      if (raw.includes('driver') || raw.includes('car')) return 'Car Drivers';
+      if (raw.includes('ceiling')) return 'False Ceiling';
+      if (raw.includes('mech')) return 'Mechanic';
+      if (raw.includes('estate') || raw.includes('land') || raw.includes('plot')) return 'Real Estate';
+      if (raw.includes('blood') || raw.includes('donor')) return 'Blood Donor';
+      if (raw.includes('helper')) return 'Daily Helper';
+      return cat;
+    }
+
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [...SAMPLE_DATA];
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed) || !parsed.length) return [...SAMPLE_DATA];
-        return parsed.map((r, i) => ({ id: r.id || `rec_${Date.now()}_${i}`, ...r }));
-      } catch {
-        return [...SAMPLE_DATA];
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
       }
     }
 
     function saveLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      } catch {
-        const slim = records.map(r => (r.VideoUrl && r.VideoUrl.startsWith('blob:')) ? { ...r, VideoUrl: '' } : r);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
-    function normalizeRecord(r, idx = 0) {
-      const safeVideo = (r.VideoUrl && String(r.VideoUrl).startsWith('blob:')) ? '' : String(r.VideoUrl || '');
+    function normalizeRecord(item, idx) {
       return {
-        id: String(r.id || `rec_sheet_${idx}_${r.Phone || ''}`),
-        Name: String(r.Name || '').trim(),
-        Category: String(r.Category || 'Others').trim(),
-        District: String(r.District || '').trim(),
-        Area: String(r.Area || '').trim(),
-        Phone: String(r.Phone || '').replace(/\D/g, ''),
-        VideoUrl: safeVideo,
-        VideoName: String(r.VideoName || ''),
-        Notes: String(r.Notes || ''),
-        Verified: String(r.Verified || 'no').toLowerCase() === 'yes' ? 'yes' : 'no',
-        PinHash: String(r.PinHash || '')
+        id: String(item.id || item.ID || ('rec_' + (idx + 1))),
+        Name: String(item.Name || item.name || '').trim(),
+        Category: normalizeCategory(item.Category || item.category || 'Others'),
+        District: String(item.District || item.district || '').trim(),
+        Area: String(item.Area || item.area || '').trim(),
+        Phone: String(item.Phone || item.phone || '').trim(),
+        VideoUrl: String(item.VideoUrl || item.videoUrl || '').trim(),
+        VideoName: String(item.VideoName || item.videoName || '').trim(),
+        Notes: String(item.Notes || item.notes || '').trim(),
+        Verified: Boolean(item.Verified === true || String(item.Verified).toLowerCase() === 'true'),
+        PinHash: String(item.PinHash || item.pinHash || '')
       };
-    }
-
-    async function apiRequest(payload) {
-      if (!API_URL || API_URL.includes('PASTE_')) return null;
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error('Network error');
-      return await res.json();
     }
 
     function fetchCloudRecords() {
-  if (!API_URL || API_URL.includes('PASTE_')) return;
-  setSyncStatus('Sync: Loading...');
-  const cbName = 'wb_cb_' + Date.now();
-  const script = document.createElement('script');
-  const timer = setTimeout(() => {
-    cleanup();
-    setSyncStatus('Sync: Local only');
-  }, 8000);
+      if (!API_URL || API_URL.includes('PASTE_')) return;
+      setSyncStatus('Sync: Loading...');
+      const cbName = 'wb_cb_' + Date.now();
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        cleanup();
+        setSyncStatus('Sync: Local only');
+      }, 8000);
 
-  function cleanup() {
-    clearTimeout(timer);
-    delete window[cbName];
-    script.remove();
-  }
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        script.remove();
+      }
 
-  window[cbName] = function (data) {
-    cleanup();
-    const remoteList = Array.isArray(data) ? data : (Array.isArray(data && data.records) ? data.records : []);
-    if (remoteList.length) {
-      const byId = new Map();
-      remoteList.forEach((item, i) => {
-        const norm = normalizeRecord(item, i);
-        if (norm.Name) byId.set(norm.id, norm);
-      });
-      records.forEach((localRec) => {
-        if (!byId.has(localRec.id) && localRec.PinHash) {
-          byId.set(localRec.id, localRec);
-        }
-      });
-      records = Array.from(byId.values());
-      saveLocal();
-      renderCards();
-    }
-    setSyncStatus('Sync: Live');
-  };
+      window[cbName] = function (data) {
+        cleanup();
+        const remoteList = Array.isArray(data) ? data : (Array.isArray(data && data.records) ? data.records : []);
+        const byId = new Map();
+        remoteList.forEach((item, i) => {
+          const norm = normalizeRecord(item, i);
+          if (norm.Name) byId.set(norm.id, norm);
+        });
+        records = Array.from(byId.values());
+        saveLocal();
+        renderCards();
+        updateStats();
+        setSyncStatus('Sync: Live');
+      };
 
-  script.onerror = function () {
-    cleanup();
-    setSyncStatus('Sync: Local only');
-  };
+      script.onerror = function () {
+        cleanup();
+        setSyncStatus('Sync: Local only');
+      };
 
-  script.src = `${API_URL}?action=list&callback=${cbName}&t=${Date.now()}`;
-  document.body.appendChild(script);
-}
-
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      script.src = `${API_URL}?action=list&callback=${cbName}&t=${Date.now()}`;
+      document.body.appendChild(script);
     }
 
-    function isSafeUrl(u) {
-      const s = String(u || '').trim();
-      if (s.startsWith('blob:')) return true;
+    async function postCloud(action, payload) {
+      if (!API_URL || API_URL.includes('PASTE_')) return;
       try {
-        const p = new URL(s);
-        return p.protocol === 'https:' || p.protocol === 'http:';
-      } catch {
-        return false;
-      }
-    }
-
-    function handleVideoPick(input, target) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const blobUrl = URL.createObjectURL(file);
-      pickedVideo[target] = { url: blobUrl, name: file.name };
-      if (target === 'form') {
-        document.getElementById('formVideoUrl').value = blobUrl;
-        document.getElementById('formVideoInfo').textContent = `గ్యాలరీ వీడియో (ఈ ఫోన్‌లో మాత్రమే): ${file.name}`;
-      } else {
-        document.getElementById('editVideoUrl').value = blobUrl;
-        document.getElementById('editVideoInfo').textContent = `గ్యాలరీ వీడియో (ఈ ఫోన్‌లో మాత్రమే): ${file.name}`;
-      }
-    }
-
-    async function hashPin(pin) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pin || '')));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function detectDistrict(r) {
-      const d = String(r.District || '').trim();
-      if (STATE_DISTRICTS['Telangana'].includes(d) || STATE_DISTRICTS['Andhra Pradesh'].includes(d)) return d;
-      const text = `${r.Area || ''} ${r.Notes || ''} ${d}`.toLowerCase();
-      for (const [dist, aliases] of Object.entries(DISTRICT_AREAS)) {
-        if (aliases.some(a => text.includes(a))) return dist;
-      }
-      return d || 'Other';
-    }
-
-    function fillDistrictSelect(el, selectedValue = '') {
-      if (!el) return;
-      el.innerHTML = `<option value="">డిస్ట్రిక్ట్ ఎంచుకోండి *</option>` +
-        `<optgroup label="Telangana">` +
-        STATE_DISTRICTS['Telangana'].map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') +
-        `</optgroup><optgroup label="Andhra Pradesh">` +
-        STATE_DISTRICTS['Andhra Pradesh'].map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') +
-        `</optgroup>`;
-      if (selectedValue) el.value = selectedValue;
-    }
-
-    function fillCategorySelect(el, selectedValue = '') {
-      if (!el) return;
-      el.innerHTML = `<option value="">కేటగిరీ ఎంచుకోండి *</option>` +
-        CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (selectedValue) el.value = selectedValue;
-    }
-
-    function populateDistrictDropdowns() {
-      const filterSel = document.getElementById('districtFilter');
-      const formSel = document.getElementById('districtSelect');
-      const catSel = document.getElementById('categorySelect');
-
-      const list = activeState === 'All'
-        ? [...STATE_DISTRICTS['Telangana'], ...STATE_DISTRICTS['Andhra Pradesh']]
-        : (STATE_DISTRICTS[activeState] || []);
-
-      if (filterSel) {
-        const prev = filterSel.value;
-        filterSel.innerHTML = `<option value="All">All Districts (${list.length})</option>` +
-          list.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-        filterSel.value = list.includes(prev) ? prev : 'All';
-      }
-
-      if (formSel && formSel.options.length <= 1) fillDistrictSelect(formSel);
-      if (catSel && catSel.options.length <= 1) fillCategorySelect(catSel);
-    }
-
-    function setStateFilter(state) {
-      activeState = state;
-      document.getElementById('stateAllBtn')?.classList.toggle('active', state === 'All');
-      document.getElementById('stateTsBtn')?.classList.toggle('active', state === 'Telangana');
-      document.getElementById('stateApBtn')?.classList.toggle('active', state === 'Andhra Pradesh');
-      populateDistrictDropdowns();
-      renderCards();
-    }
-
-    function setCategory(cat) {
-      activeCategory = cat;
-      renderFilters();
-      renderCards();
-    }
-
-    function renderFilters() {
-      document.getElementById('filters').innerHTML = CATEGORIES.map(c =>
-        `<button type="button" class="chip ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>`
-      ).join('');
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payload })
+        });
+      } catch (_) {}
     }
 
     function updateStats() {
-      const bloodCount = records.filter(r => String(r.Category || '').toLowerCase().includes('blood')).length;
-      const verifiedCount = records.filter(r => String(r.Verified || '').toLowerCase() === 'yes').length;
-      document.getElementById('statTotal').textContent = records.length;
-      document.getElementById('statVerified').textContent = verifiedCount;
-      document.getElementById('statBlood').textContent = bloodCount;
-      document.getElementById('bloodBoxCount').textContent = bloodCount;
+      const donors = records.filter(r => r.Category === 'Blood Donor').length;
+      document.getElementById('statTotal').textContent = 'Total: ' + records.length;
+      document.getElementById('statVerified').textContent = 'Verified: ' + records.filter(r => r.Verified).length;
+      document.getElementById('statDonors').textContent = 'Blood Donors: ' + donors;
+      document.getElementById('donorCountText').textContent = donors + ' Available';
+    }
+
+    function renderChips() {
+      const box = document.getElementById('categoryChips');
+      box.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (cat === activeCategory ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderChips();
+          renderCards();
+        };
+        box.appendChild(btn);
+      });
+
+      const sel = document.getElementById('recCategory');
+      sel.innerHTML = CATEGORIES.filter(c => c !== 'All')
+        .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     }
 
     function renderCards() {
-      updateStats();
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-      const dSel = document.getElementById('districtFilter')?.value || 'All';
+      const grid = document.getElementById('cardsGrid');
+      const list = activeCategory === 'All'
+        ? records
+        : records.filter(r => r.Category === activeCategory);
 
-      const list = records.filter(r => {
-        const cat = String(r.Category || '');
-        const dist = detectDistrict(r);
-        const recState = STATE_DISTRICTS['Telangana'].includes(dist) ? 'Telangana'
-          : (STATE_DISTRICTS['Andhra Pradesh'].includes(dist) ? 'Andhra Pradesh' : 'Other');
-        const stateOk = activeState === 'All' || recState === activeState;
-        const aliases = [...(DISTRICT_AREAS[dist] || []), dSel.toLowerCase()];
-        const dOk = dSel === 'All' || dist === dSel || aliases.some(a => `${r.Area || ''} ${r.Notes || ''}`.toLowerCase().includes(a));
-        const qOk = !q || `${r.Name || ''} ${r.Area || ''} ${cat} ${r.Notes || ''} ${dist}`.toLowerCase().includes(q);
-        return (activeCategory === 'All' || cat.toLowerCase() === activeCategory.toLowerCase()) && stateOk && dOk && qOk;
-      });
-
-      const cardsEl = document.getElementById('cards');
       if (!list.length) {
-        cardsEl.innerHTML = `<div class="card full muted">ఈ ఫిల్టర్‌కు సరిపోయే రికార్డులు లేవు.</div>`;
+        grid.innerHTML = `<div class="card muted">${escapeHtml(activeCategory)} కేటగిరీలో ఇంకా రికార్డులు లేవు. Google Sheet (Records) లో లేదా కింద ఫారమ్‌లో యాడ్ చేయండి.</div>`;
         return;
       }
 
-      cardsEl.innerHTML = list.map(r => {
-        const ph = String(r.Phone || '').replace(/\D/g, '');
-        const isBlood = String(r.Category || '').toLowerCase().includes('blood');
-        const isVerified = String(r.Verified || '').toLowerCase() === 'yes';
-        const dist = detectDistrict(r);
-        const videoLink = (isSafeUrl(r.VideoUrl) && !String(r.VideoUrl).startsWith('blob:'))
-          ? `<a class="btn secondary" style="text-decoration:none" target="_blank" rel="noopener" href="${escapeHtml(r.VideoUrl)}">Watch Video</a>`
-          : '';
-        return `
-          <article class="card ${isBlood ? 'blood-card' : ''}">
-            <div class="row" style="justify-content:space-between">
-              <span class="pill">${escapeHtml(r.Category || 'Others')}</span>
-              <span class="pill ${isVerified ? 'verified' : ''}">${isVerified ? 'Verified' : 'Pending Review'}</span>
-            </div>
-            <h3 style="margin:10px 0 4px">${escapeHtml(r.Name || '')}</h3>
-            <div class="muted">${escapeHtml(dist)} • ${escapeHtml(r.Area || '')}</div>
-            ${r.Notes ? `<p style="margin:8px 0;font-size:14px">${escapeHtml(r.Notes)}</p>` : ''}
-            ${r.VideoName ? `<div class="muted" style="margin-bottom:6px">🎥 ${escapeHtml(r.VideoName)}</div>` : ''}
-            <div class="row" style="margin-top:10px">
-              ${ph ? `<a class="btn" style="text-decoration:none" href="tel:${ph}">Call</a>` : ''}
-              ${videoLink}
-              <button class="btn secondary" type="button" onclick="openEditWithPin('${escapeHtml(r.id)}')">Edit</button>
-              <button class="btn danger" type="button" onclick="deleteOwnOrAdmin('${escapeHtml(r.id)}')">Delete</button>
-            </div>
-          </article>
-        `;
-      }).join('');
+      grid.innerHTML = list.map(r => `
+        <div class="card">
+          <div style="font-weight:700;font-size:16px;">${escapeHtml(r.Name)}</div>
+          <div class="muted">${escapeHtml(r.Category)} • ${escapeHtml(r.Area || r.District || '')}</div>
+          ${r.Phone ? `<div style="margin-top:6px;">📞 ${escapeHtml(r.Phone)}</div>` : ''}
+          ${r.Notes ? `<div class="muted" style="margin-top:6px;">${escapeHtml(r.Notes)}</div>` : ''}
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <button onclick="editRecord('${escapeHtml(r.id)}')">Edit</button>
+            <button onclick="deleteRecord('${escapeHtml(r.id)}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    async function submitForm(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const pin = String(fd.get('EntryPin') || '').trim();
-      if (pin.length < 4) return alert('కనీసం 4 అంకెల PIN ఇవ్వండి.');
+    window.editRecord = function (id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const pin = prompt('PIN ఎంటర్ చేయండి:');
+      if (!pin || (pin !== OWNER_PIN && hashPin(pin) !== r.PinHash)) {
+        alert('తప్పు PIN');
+        return;
+      }
+      document.getElementById('recId').value = r.id;
+      document.getElementById('recName').value = r.Name;
+      document.getElementById('recCategory').value = r.Category;
+      document.getElementById('recDistrict').value = r.District;
+      document.getElementById('recArea').value = r.Area;
+      document.getElementById('recPhone').value = r.Phone;
+      document.getElementById('recVideoUrl').value = r.VideoUrl;
+      document.getElementById('recVideoName').value = r.VideoName;
+      document.getElementById('recNotes').value = r.Notes;
+    };
 
-      const videoUrl = String(fd.get('VideoUrl') || '').trim();
-      if (videoUrl && !isSafeUrl(videoUrl)) return alert('సరైన వీడియో లింక్ ఇవ్వండి లేదా + నొక్కి గ్యాలరీ నుంచి ఎంచుకోండి.');
-
-      const entry = {
-        id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        Name: String(fd.get('Name') || '').trim(),
-        Category: String(fd.get('Category') || '').trim(),
-        District: String(fd.get('District') || '').trim(),
-        Area: String(fd.get('Area') || '').trim(),
-        Phone: String(fd.get('Phone') || '').replace(/\D/g, ''),
-        VideoUrl: videoUrl.startsWith('blob:') ? '' : videoUrl,
-        VideoName: pickedVideo.form.url === videoUrl ? pickedVideo.form.name : '',
-        Notes: String(fd.get('Notes') || '').trim(),
-        Verified: 'no',
-        PinHash: await hashPin(pin)
-      };
-
-      records.unshift(entry);
+    window.deleteRecord = async function (id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const pin = prompt('Delete చేయడానికి PIN ఎంటర్ చేయండి:');
+      if (!pin || (pin !== OWNER_PIN && hashPin(pin) !== r.PinHash)) {
+        alert('తప్పు PIN');
+        return;
+      }
+      records = records.filter(x => x.id !== id);
       saveLocal();
       renderCards();
+      updateStats();
+      await postCloud('delete', { id });
+    };
+
+    document.getElementById('recordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const existingId = document.getElementById('recId').value;
+      const pinVal = document.getElementById('recPin').value;
+      const rec = {
+        id: existingId || ('rec_' + Date.now()),
+        Name: document.getElementById('recName').value.trim(),
+        Category: normalizeCategory(document.getElementById('recCategory').value),
+        District: document.getElementById('recDistrict').value.trim(),
+        Area: document.getElementById('recArea').value.trim(),
+        Phone: document.getElementById('recPhone').value.trim(),
+        VideoUrl: document.getElementById('recVideoUrl').value.trim(),
+        VideoName: document.getElementById('recVideoName').value.trim(),
+        Notes: document.getElementById('recNotes').value.trim(),
+        Verified: false,
+        PinHash: pinVal ? hashPin(pinVal) : ''
+      };
+
+      const idx = records.findIndex(x => x.id === rec.id);
+      if (idx >= 0) {
+        rec.PinHash = rec.PinHash || records[idx].PinHash;
+        records[idx] = rec;
+        await postCloud('update', { record: rec });
+      } else {
+        records.unshift(rec);
+        await postCloud('add', { record: rec });
+      }
+
+      saveLocal();
+      renderCards();
+      updateStats();
       e.target.reset();
-      pickedVideo.form = { url: '', name: '' };
-      document.getElementById('formVideoInfo').textContent = '';
+      document.getElementById('recId').value = '';
+    });
 
-      try {
-        setSyncStatus('Sync: Saving...');
-        await apiRequest({ action: 'add', record: entry });
-        await fetchCloudRecords();
-        alert('సేవ్ అయింది! అందరి ఫోన్లలోనూ కనిపిస్తుంది.');
-      } catch {
-        setSyncStatus('Sync: Pending');
-        alert('ఈ ఫోన్‌లో సేవ్ అయింది. నెట్‌వర్క్ రాగానే షీట్ సింక్ అవుతుంది.');
-      }
+    document.getElementById('btnResetForm').onclick = () => {
+      document.getElementById('recordForm').reset();
+      document.getElementById('recId').value = '';
+    };
+    document.getElementById('btnRefresh').onclick = () => fetchCloudRecords();
+
+    const themeBtn = document.getElementById('btnTheme');
+    if (localStorage.getItem(THEME_KEY) === 'light') {
+      document.body.classList.add('light');
+      themeBtn.textContent = 'Dark Mode';
     }
-
-    async function verifyPinForRecord(record, actionText) {
-      const pin = prompt(`"${record.Name}" ${actionText} చేయడానికి మీ 4-అంకెల PIN లేదా Owner PIN ఇవ్వండి:`);
-      if (!pin) return false;
-      if (pin === OWNER_PIN) return true;
-      if (!record.PinHash) {
-        alert('ఈ పాత రికార్డుకు PIN సెట్ కాలేదు. Owner PIN (2026) తో మాత్రమే మార్చగలరు.');
-        return false;
-      }
-      const pinHash = await hashPin(pin);
-      if (record.PinHash === pinHash) return true;
-      alert('PIN తప్పుగా ఉంది.');
-      return false;
-    }
-
-    async function openEditWithPin(id) {
-      const rec = records.find(r => r.id === id);
-      if (!rec) return alert('రికార్డు దొరకలేదు.');
-      const ok = await verifyPinForRecord(rec, 'ఎడిట్');
-      if (!ok) return;
-
-      pickedVideo.edit = { url: rec.VideoUrl || '', name: rec.VideoName || '' };
-      document.getElementById('editId').value = rec.id;
-      document.getElementById('editName').value = rec.Name || '';
-      fillCategorySelect(document.getElementById('editCategory'), rec.Category || '');
-      fillDistrictSelect(document.getElementById('editDistrict'), rec.District || '');
-      document.getElementById('editArea').value = rec.Area || '';
-      document.getElementById('editPhone').value = rec.Phone || '';
-      document.getElementById('editVideoUrl').value = rec.VideoUrl || '';
-      document.getElementById('editVideoFile').value = '';
-      document.getElementById('editVideoInfo').textContent = rec.VideoName ? `ప్రస్తుత వీడియో: ${rec.VideoName}` : '';
-      document.getElementById('editNotes').value = rec.Notes || '';
-      document.getElementById('editModal').classList.add('open');
-    }
-
-    function closeEditModal() {
-      document.getElementById('editModal').classList.remove('open');
-    }
-
-    async function saveEdit(e) {
-      e.preventDefault();
-      const id = document.getElementById('editId').value;
-      const idx = records.findIndex(r => r.id === id);
-      if (idx === -1) return;
-
-      const videoUrl = document.getElementById('editVideoUrl').value.trim();
-      if (videoUrl && !isSafeUrl(videoUrl)) return alert('సరైన వీడియో లింక్ ఇవ్వండి లేదా + నొక్కి గ్యాలరీ నుంచి ఎంచుకోండి.');
-
-      const updated = {
-        ...records[idx],
-        Name: document.getElementById('editName').value.trim(),
-        Category: document.getElementById('editCategory').value,
-        District: document.getElementById('editDistrict').value,
-        Area: document.getElementById('editArea').value.trim(),
-        Phone: document.getElementById('editPhone').value.replace(/\D/g, ''),
-        VideoUrl: videoUrl.startsWith('blob:') ? '' : videoUrl,
-        VideoName: pickedVideo.edit.url === videoUrl ? pickedVideo.edit.name : (records[idx].VideoName || ''),
-        Notes: document.getElementById('editNotes').value.trim()
-      };
-      records[idx] = updated;
-      saveLocal();
-      closeEditModal();
-      renderCards();
-
-      try {
-        await apiRequest({ action: 'update', record: updated });
-        await fetchCloudRecords();
-      } catch {}
-      alert('వివరాలు అప్‌డేట్ అయ్యాయి!');
-    }
-
-    async function deleteOwnOrAdmin(id) {
-      const idx = records.findIndex(r => r.id === id);
-      if (idx === -1) return alert('రికార్డు దొరకలేదు.');
-      const target = records[idx];
-      const ok = await verifyPinForRecord(target, 'డిలీట్');
-      if (!ok) return;
-      records.splice(idx, 1);
-      saveLocal();
-      renderCards();
-
-      try {
-        await apiRequest({ action: 'delete', id: target.id });
-        await fetchCloudRecords();
-      } catch {}
-      alert('డిలీట్ అయింది.');
-    }
-
-    function ownerReview() {
-      const pin = prompt('Owner PIN ఇవ్వండి:');
-      if (pin !== OWNER_PIN) return alert('తప్పు PIN.');
-      alert(`మొత్తం రికార్డులు: ${records.length}`);
-    }
-
-    function toggleTheme() {
-      document.body.classList.toggle('light-mode');
-      const isLight = document.body.classList.contains('light-mode');
+    themeBtn.onclick = () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
       localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
-      document.getElementById('themeBtn').textContent = isLight ? 'Dark Mode' : 'Light Mode';
+      themeBtn.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(reg => {
+          if (!reg.active || !reg.active.scriptURL.includes(SW_VERSION)) {
+            reg.update().catch(() => {});
+          }
+        });
+      }).catch(() => {});
     }
 
-    function copyLink() {
-      navigator.clipboard?.writeText(location.href);
-      alert('లింక్ కాపీ అయింది.');
-    }
+    renderChips();
+    renderCards();
+    updateStats();
+    fetchCloudRecords();
+  </script>
+</body>
+</html>
 
-    function shareApp() {
-      if (navigator.share) navigator.share({ title: 'WorkBharat', url: location.href }).catch(() => {});
-      else copyLink();
-    }
 
-    async function forceRefresh() {
-      try {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => {})));
-        }
-      } catch {}
-      const u = new URL(location.href);
-      u.searchParams.set('v', Date.now());
-      location.replace(u.toString());
-    }
-
-    function focusBloodForm() {
-      document.getElementById('categorySelect').value = 'Blood Donor';
-      document.getElementById('joinForm').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function exportCsv() {
-      const headers = ['Name','Category','District','Area','Phone','VideoUrl','Verified','Notes'];
-      const rows = records.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(','));
-      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'workbharat.csv';
-      a.click();
-    }
-
-    async function registerServiceWorker() {
-      if (!('serviceWorker' in navigator)) return;
-      try {
-        const reg = await navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(SW_VERSION), { updateViaCache: 'none' });
-        await reg.update();
-      } catch {}
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.textContent = 'Install App';
-    });
-
-    document.getElementById('installAppBtn')?.addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        return;
-      }
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-      alert(
-        isStandalone
-          ? 'WorkBharat ఇప్పటికే మీ ఫోన్‌లో ఇన్‌స్టాల్ అయి ఉంది.'
-          : 'Chrome లో పైన ⋮ (మూడు చుక్కలు) నొక్కి "Install app" లేదా "Add to Home screen" ఎంచుకోండి.'
-      );
-    });
-
-    document.getElementById('editGalleryPlusBtn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      document.getElementById('editVideoFile')?.click();
-    });
-
-    (function init() {
-      if (localStorage.getItem(THEME_KEY) === 'light') {
-        document.body.classList.add('light-mode');
-        document.getElementById('themeBtn').textContent = 'Dark Mode';
-      }
-      populateDistrictDropdowns();
-      renderFilters();
-      renderCards();
-      registerServiceWorker();
-      fetchCloudRecords();
-    })();
-
+     
 
   
