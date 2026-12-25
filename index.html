@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
   <title>WorkBharat — వర్క్ భారత్ | KK Creations</title>
   <style>
     :root{--bg:#0b1020;--card:#121933;--text:#eef2ff;--muted:#9fb0d8;--accent:#f59e0b;--accent2:#22c55e;--danger:#ef4444;--line:#24315c}
@@ -138,7 +140,6 @@
     </section>
   </main>
 
-  <!-- Edit Modal -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal">
       <h3 style="margin:0 0 10px">వివరాలు ఎడిట్ చేయండి</h3>
@@ -171,6 +172,7 @@
     const STORAGE_KEY = 'workbharat_records_v8';
     const THEME_KEY = 'workbharat_theme';
     const OWNER_PIN = '2026';
+    const SW_VERSION = 'workbharat-v20261225_3';
 
     const CATEGORIES = [
       'All','Tiles & Granite','Painter','Electrician','Plumber',
@@ -537,7 +539,17 @@
       else copyLink();
     }
 
-    function forceRefresh() {
+    async function forceRefresh() {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+      } catch {}
       const u = new URL(location.href);
       u.searchParams.set('v', Date.now());
       location.replace(u.toString());
@@ -556,6 +568,14 @@
       a.href = URL.createObjectURL(blob);
       a.download = 'workbharat.csv';
       a.click();
+    }
+
+    async function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(SW_VERSION), { updateViaCache: 'none' });
+        await reg.update();
+      } catch {}
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -593,6 +613,7 @@
       populateDistrictDropdowns();
       renderFilters();
       renderCards();
+      registerServiceWorker();
     })();
   </script>
 </body>
