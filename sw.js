@@ -1,3 +1,4 @@
+
 const CACHE_NAME = 'workbharat-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
