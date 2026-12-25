@@ -280,33 +280,52 @@
       return await res.json();
     }
 
-    async function fetchCloudRecords() {
-      if (!API_URL || API_URL.includes('PASTE_')) return;
-      setSyncStatus('Sync: Loading...');
-      try {
-        const res = await fetch(`${API_URL}?action=list&t=${Date.now()}`, { cache: 'no-store' });
-        const data = await res.json();
-        const remoteList = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
-        if (remoteList.length) {
-          const byId = new Map();
-          remoteList.forEach((item, i) => {
-            const norm = normalizeRecord(item, i);
-            if (norm.Name) byId.set(norm.id, norm);
-          });
-          records.forEach((localRec) => {
-            if (!byId.has(localRec.id) && localRec.PinHash) {
-              byId.set(localRec.id, localRec);
-            }
-          });
-          records = Array.from(byId.values());
-          saveLocal();
-          renderCards();
+    function fetchCloudRecords() {
+  if (!API_URL || API_URL.includes('PASTE_')) return;
+  setSyncStatus('Sync: Loading...');
+  const cbName = 'wb_cb_' + Date.now();
+  const script = document.createElement('script');
+  const timer = setTimeout(() => {
+    cleanup();
+    setSyncStatus('Sync: Local only');
+  }, 8000);
+
+  function cleanup() {
+    clearTimeout(timer);
+    delete window[cbName];
+    script.remove();
+  }
+
+  window[cbName] = function (data) {
+    cleanup();
+    const remoteList = Array.isArray(data) ? data : (Array.isArray(data && data.records) ? data.records : []);
+    if (remoteList.length) {
+      const byId = new Map();
+      remoteList.forEach((item, i) => {
+        const norm = normalizeRecord(item, i);
+        if (norm.Name) byId.set(norm.id, norm);
+      });
+      records.forEach((localRec) => {
+        if (!byId.has(localRec.id) && localRec.PinHash) {
+          byId.set(localRec.id, localRec);
         }
-        setSyncStatus('Sync: Live');
-     } catch (err) {
-        setSyncStatus('Sync: Err ' + String(err && err.message ? err.message : err).slice(0, 22));
-      }
+      });
+      records = Array.from(byId.values());
+      saveLocal();
+      renderCards();
     }
+    setSyncStatus('Sync: Live');
+  };
+
+  script.onerror = function () {
+    cleanup();
+    setSyncStatus('Sync: Local only');
+  };
+
+  script.src = `${API_URL}?action=list&callback=${cbName}&t=${Date.now()}`;
+  document.body.appendChild(script);
+}
+
 
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
