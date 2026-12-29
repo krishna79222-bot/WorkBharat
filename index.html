@@ -84,23 +84,29 @@
     .actions {
       display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
     }
-    button, input, select, textarea {
+    button, input, select, textarea, a.btn {
       font: inherit;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
+      text-decoration: none;
     }
-    button {
+    button, a.btn {
       padding: 7px 10px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
-    button.gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--ink-gold); border: none; }
+    button.gold, a.btn.gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--ink-gold); border: none; }
     button.outline-gold { border-color: var(--gold); color: var(--gold-bright); background: transparent; }
     button.active { background: var(--gold); color: var(--ink-gold); border-color: var(--gold); }
+    a.btn.wa { background: #16a34a; color: #ffffff; border: none; }
 
     /* One Frame Container */
     .one-frame {
@@ -133,12 +139,13 @@
       padding: 11px;
     }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-name { font-weight: 800; font-size: 15px; color: var(--gold-bright); }
+    .card-name { font-weight: 800; font-size: 15px; color: var(--gold-bright); cursor: pointer; }
+    .card-name:hover { text-decoration: underline; }
     .card-cat { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .card-imgs { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; }
     .card-imgs img { width: 84px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0; }
     .card-actions { display: flex; gap: 5px; margin-top: 9px; flex-wrap: wrap; }
-    .card-actions button { padding: 5px 8px; font-size: 11.5px; }
+    .card-actions button, .card-actions a.btn { padding: 6px 9px; font-size: 11.5px; }
 
     /* Real Estate Separate Section */
     .re-box {
@@ -321,6 +328,15 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
+    function cleanPhone(p) {
+      return String(p || '').replace(/\D/g, '');
+    }
+    function waUrl(p, name) {
+      const digits = cleanPhone(p);
+      if (!digits) return '';
+      const full = digits.length === 10 ? ('91' + digits) : digits;
+      return `https://wa.me/${full}?text=${encodeURIComponent('Hi ' + (name || '') + ', I found you on WorkBharat.')}`;
+    }
     function hashPass(p) {
       return btoa(unescape(encodeURIComponent(String(p || ''))));
     }
@@ -361,33 +377,56 @@
     }
 
     function renderCard(r, showPassHint) {
-      const imgs = Array.isArray(r.Photos) && r.Photos.length
-        ? `<div class="card-imgs">${r.Photos.map(src => `<img src="${esc(src)}" alt="photo" />`).join('')}</div>`
-        : '';
-      const vid = r.VideoUrl
-        ? `<div style="margin-top:6px;font-size:12px;">🎬 <a href="${esc(r.VideoUrl)}" target="_blank" rel="noopener" style="color:var(--gold-bright);">${esc(r.VideoName || 'Watch Video')}</a></div>`
-        : '';
+      const pDigits = cleanPhone(r.Phone);
+      const waLink = waUrl(r.Phone, r.Name);
       return `
         <div class="card">
           <div class="card-top">
             <div>
-              <div class="card-name">${esc(r.Name)} ${r.Verified ? '✅' : ''}</div>
+              <div class="card-name" onclick="openProfile('${esc(r.id)}')">${esc(r.Name)} ${r.Verified ? '✅' : ''}</div>
               <div class="card-cat">${esc(r.Category)} • ${esc([r.Area, r.District, r.State].filter(Boolean).join(', '))}</div>
             </div>
             ${r.Price ? `<span class="pill">${esc(r.Price)}</span>` : ''}
           </div>
-          ${r.Phone ? `<div style="margin-top:6px;font-size:13px;">📞 <a href="tel:${esc(r.Phone)}" style="color:var(--text);text-decoration:none;">${esc(r.Phone)}</a></div>` : ''}
-          ${imgs}
-          ${vid}
-          ${r.Notes ? `<div class="sub" style="margin-top:6px;">${esc(r.Notes)}</div>` : ''}
           <div class="card-actions">
-            <button onclick="editWithPassword('${esc(r.id)}')">Edit (Password)</button>
-            <button onclick="deleteWithPassword('${esc(r.id)}')">Delete</button>
+            ${pDigits ? `<a class="btn gold" href="tel:${esc(pDigits)}">📞 Call</a>` : ''}
+            ${waLink ? `<a class="btn wa" href="${esc(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+            <button onclick="openProfile('${esc(r.id)}')">Profile</button>
+            <button onclick="editWithPassword('${esc(r.id)}')">Edit</button>
+            ${showPassHint ? `<button onclick="deleteWithPassword('${esc(r.id)}')">Delete</button>` : ''}
             ${showPassHint ? `<button onclick="toggleVerify('${esc(r.id)}')">${r.Verified ? 'Unverify' : 'Verify'}</button>` : ''}
           </div>
         </div>
       `;
     }
+
+    window.openProfile = function (id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const pDigits = cleanPhone(r.Phone);
+      const waLink = waUrl(r.Phone, r.Name);
+      const imgs = Array.isArray(r.Photos) && r.Photos.length
+        ? `<div class="card-imgs" style="margin-bottom:10px;">${r.Photos.map(src => `<img src="${esc(src)}" alt="photo" style="width:120px;height:90px;" />`).join('')}</div>`
+        : '';
+      const vid = r.VideoUrl
+        ? `<div style="margin:8px 0;">🎬 <a href="${esc(r.VideoUrl)}" target="_blank" rel="noopener" style="color:var(--gold-bright);font-weight:700;">${esc(r.VideoName || 'Watch Video')}</a></div>`
+        : '';
+      document.getElementById('modalTitle').textContent = r.Name + (r.Verified ? ' ✅' : '');
+      document.getElementById('modalBody').innerHTML = `
+        <div class="sub" style="margin-bottom:6px;">${esc(r.Category)} • ${esc([r.Area, r.District, r.State].filter(Boolean).join(', '))}</div>
+        ${r.Price ? `<div style="margin-bottom:8px;"><span class="pill">${esc(r.Price)}</span></div>` : ''}
+        ${imgs}
+        ${vid}
+        ${r.Notes ? `<div style="margin:8px 0;font-size:13.5px;">${esc(r.Notes)}</div>` : ''}
+        <div class="actions" style="margin-top:12px;">
+          ${pDigits ? `<a class="btn gold" href="tel:${esc(pDigits)}">📞 Call Now</a>` : ''}
+          ${waLink ? `<a class="btn wa" href="${esc(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          <button onclick="editWithPassword('${esc(r.id)}')">Edit (Password)</button>
+          <button onclick="deleteWithPassword('${esc(r.id)}')">Delete</button>
+        </div>
+      `;
+      document.getElementById('modalBg').classList.add('open');
+    };
 
     function renderAll() {
       const q = searchText.trim().toLowerCase();
@@ -396,7 +435,7 @@
         if (activeState !== 'ALL' && (r.State || 'TS') !== activeState) return false;
         if (activeDistrict !== 'ALL' && String(r.District || '').toLowerCase() !== activeDistrict.toLowerCase()) return false;
         if (q) {
-          const hay = [r.Name, r.Category, r.District, r.Area, r.Phone, r.Notes].join(' ').toLowerCase();
+          const hay = [r.Name, r.Category, r.District, r.Area, r.Notes].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -425,6 +464,7 @@
         alert('Wrong password / తప్పు పాస్‌వర్డ్');
         return;
       }
+      document.getElementById('modalBg').classList.remove('open');
       document.getElementById('editId').value = r.id;
       document.getElementById('fName').value = r.Name;
       document.getElementById('fCategory').value = r.Category;
@@ -450,6 +490,7 @@
         alert('Wrong password');
         return;
       }
+      document.getElementById('modalBg').classList.remove('open');
       records = records.filter(x => x.id !== id);
       saveLocal();
       renderAll();
@@ -655,3 +696,4 @@
   </script>
 </body>
 </html>
+
