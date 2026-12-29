@@ -80,34 +80,48 @@
       background: var(--panel); color: var(--gold-bright);
     }
 
-    /* Top Promotional Ads Strip (~2 inches height, fixed grid, no horizontal scroll) */
+    /* Top Visiting-Card Auto-Rotating Promotions Strip */
     .promo-strip {
       background: var(--card);
       border: 1.5px solid var(--gold);
       border-radius: 14px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       margin-bottom: 10px;
-      min-height: 76px;
     }
     .promo-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
     .promo-title { font-size: 12.5px; font-weight: 800; color: var(--gold-bright); }
-    .promo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 7px;
-    }
-    .promo-card {
+    .promo-stage {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 9px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      border-radius: 11px;
+      padding: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-height: 92px;
     }
-    .promo-name { font-size: 13px; font-weight: 800; color: var(--gold-bright); }
-    .promo-sub { font-size: 11px; color: var(--muted); }
+    .promo-img {
+      width: 112px;
+      height: 76px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .promo-info { flex: 1; min-width: 0; }
+    .promo-name { font-size: 14px; font-weight: 800; color: var(--gold-bright); }
+    .promo-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .promo-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .promo-dots { display: flex; justify-content: center; gap: 6px; margin-top: 7px; }
+    .promo-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border); border: none; padding: 0; cursor: pointer;
+    }
+    .promo-dot.active { background: var(--gold-bright); width: 20px; border-radius: 999px; }
 
     /* Compact Mobile-Friendly Action Buttons */
     .actions {
@@ -239,13 +253,14 @@
       </div>
     </div>
 
-    <!-- Top Promotional Ads Strip (Fixed Grid, Admin Controlled) -->
+    <!-- Top Visiting-Card Auto-Rotating Promotions Strip -->
     <div class="promo-strip" id="promoStrip">
       <div class="promo-head">
-        <div class="promo-title">Promotions / ప్రమోషన్స్ (Cement • Hardware • Sponsors)</div>
+        <div class="promo-title">Promotions / ప్రమోషన్స్ (Visiting Cards • Auto Slide)</div>
         <button class="outline-gold" id="btnAdminPromo" style="padding:4px 8px;font-size:11px;">+ Add Ad (Admin)</button>
       </div>
-      <div class="promo-grid" id="promoGrid"></div>
+      <div id="promoStage"></div>
+      <div class="promo-dots" id="promoDots"></div>
     </div>
 
     <!-- Separate Real Estate Section (Photos + Details) -->
@@ -354,7 +369,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwXTPJ5-HNfEbR6lb0wX8UjBBh4-NvUtjHDeqhmrwZDKfJtb7LKSYL-32zUGXY2kTwn/exec';
     const STORAGE_KEY = 'workbharat_gold_v1';
-    const PROMO_KEY = 'workbharat_promos_v1';
+    const PROMO_KEY = 'workbharat_promos_v2';
     const THEME_KEY = 'workbharat_gold_theme';
     const OWNER_PASS = '2026';
 
@@ -375,6 +390,10 @@
     let videoFileName = '';
     let records = loadLocal();
     let promos = loadPromos();
+    let promoIndex = 0;
+    let promoTimer = null;
+    let promoPaused = false;
+    let promoPhotoDraft = '';
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({
@@ -408,8 +427,22 @@
         if (Array.isArray(d) && d.length) return d;
       } catch (_) {}
       return [
-        { id: 'p1', title: 'Krishna Tiles & Granite', tag: 'Ad • Boduppal', phone: '' },
-        { id: 'p2', title: 'Cement & Hardware Slot', tag: 'Sponsor Spot', phone: '' }
+        {
+          id: 'p1',
+          title: 'Krishna Tiles & Granite',
+          tag: 'మేము అన్ని టైల్స్ & గ్రానైట్ వర్క్స్ చేస్తాము • Boduppal',
+          phone: '',
+          img: '',
+          videoUrl: ''
+        },
+        {
+          id: 'p2',
+          title: 'Mahadeva Hardware & Cement',
+          tag: 'Cement • Hardware • Building Materials Slot',
+          phone: '',
+          img: '',
+          videoUrl: ''
+        }
       ];
     }
     function savePromos() {
@@ -417,30 +450,133 @@
     }
 
     function renderPromos() {
-      const grid = document.getElementById('promoGrid');
-      grid.innerHTML = promos.map(p => {
-        const dig = cleanPhone(p.phone);
-        return `
-          <div class="promo-card">
-            <div>
-              <div class="promo-name">${esc(p.title)}</div>
-              <div class="promo-sub">${esc(p.tag || 'Sponsored')}</div>
-            </div>
-            <div style="display:flex;gap:4px;">
-              ${dig ? `<a class="btn gold" style="padding:4px 7px;font-size:11px;" href="tel:${esc(dig)}">Call</a>` : ''}
-              ${isAdminUnlocked ? `<button onclick="removePromo('${esc(p.id)}')" style="padding:4px 7px;font-size:11px;">✕</button>` : ''}
+      const stage = document.getElementById('promoStage');
+      const dots = document.getElementById('promoDots');
+      if (!promos.length) {
+        stage.innerHTML = `<div class="promo-stage"><div class="promo-sub">No ads yet.</div></div>`;
+        dots.innerHTML = '';
+        return;
+      }
+      if (promoIndex >= promos.length) promoIndex = 0;
+      const p = promos[promoIndex];
+      const dig = cleanPhone(p.phone);
+      const imgHtml = p.img
+        ? `<img class="promo-img" src="${esc(p.img)}" alt="${esc(p.title)}" onclick="openPromoZoom('${esc(p.id)}')" />`
+        : `<div class="promo-img" style="display:flex;align-items:center;justify-content:center;background:#140f06;color:var(--gold-bright);font-weight:900;font-size:12px;text-align:center;padding:4px;">AD<br>CARD</div>`;
+      stage.innerHTML = `
+        <div class="promo-stage">
+          ${imgHtml}
+          <div class="promo-info">
+            <div class="promo-name">${esc(p.title)}</div>
+            <div class="promo-sub">${esc(p.tag || 'Sponsored')}</div>
+            <div class="promo-btns">
+              ${dig ? `<a class="btn gold" style="padding:4px 8px;font-size:11px;" href="tel:${esc(dig)}">📞 Call</a>` : ''}
+              ${p.videoUrl ? `<a class="btn outline-gold" style="padding:4px 8px;font-size:11px;" href="${esc(p.videoUrl)}" target="_blank" rel="noopener">🎬 Video</a>` : ''}
+              ${isAdminUnlocked ? `<button onclick="removePromo('${esc(p.id)}')" style="padding:4px 8px;font-size:11px;">Delete</button>` : ''}
             </div>
           </div>
-        `;
-      }).join('');
+        </div>
+      `;
+      dots.innerHTML = promos.map((_, i) =>
+        `<button class="promo-dot ${i === promoIndex ? 'active' : ''}" onclick="goPromo(${i})" aria-label="Ad ${i + 1}"></button>`
+      ).join('');
+      startPromoTimer();
     }
+
+    function startPromoTimer() {
+      if (promoTimer) clearInterval(promoTimer);
+      if (promos.length <= 1) return;
+      promoTimer = setInterval(() => {
+        if (promoPaused) return;
+        promoIndex = (promoIndex + 1) % promos.length;
+        renderPromos();
+      }, 7000);
+    }
+
+    window.goPromo = function (i) {
+      promoIndex = i;
+      renderPromos();
+    };
+
+    window.openPromoZoom = function (id) {
+      const p = promos.find(x => x.id === id);
+      if (!p || !p.img) return;
+      const dig = cleanPhone(p.phone);
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalBody').innerHTML = `
+        <img src="${esc(p.img)}" alt="${esc(p.title)}" style="width:100%;border-radius:10px;border:1px solid var(--gold);" />
+        <div class="sub" style="margin-top:8px;">${esc(p.tag || '')}</div>
+        <div class="actions" style="margin-top:10px;">
+          ${dig ? `<a class="btn gold" href="tel:${esc(dig)}">📞 Call Now</a>` : ''}
+          ${p.videoUrl ? `<a class="btn outline-gold" href="${esc(p.videoUrl)}" target="_blank" rel="noopener">🎬 Watch Video</a>` : ''}
+        </div>
+      `;
+      document.getElementById('modalBg').classList.add('open');
+    };
 
     window.removePromo = function (id) {
       if (!isAdminUnlocked) return;
       promos = promos.filter(x => x.id !== id);
       savePromos();
+      promoIndex = 0;
       renderPromos();
     };
+
+    function openAddPromoModal() {
+      promoPhotoDraft = '';
+      document.getElementById('modalTitle').textContent = 'Add Visiting Card Ad (Admin)';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="promoForm">
+          <div style="display:grid;gap:8px;">
+            <input id="pTitle" placeholder="Shop Name / పేరు (e.g., Mahadeva Hardware) *" required />
+            <input id="pTag" placeholder="Short Line (e.g., All Tiles & Granite Works)" />
+            <input id="pPhone" placeholder="Phone Number (Optional)" />
+            <input id="pVideo" placeholder="Video Link — YouTube/Drive (Optional)" />
+            <div>
+              <button type="button" class="outline-gold" id="btnPickPromoImg">+ Upload Visiting Card Photo</button>
+              <input id="pImgFile" type="file" accept="image/*" style="display:none;" />
+            </div>
+            <div id="pImgPreview"></div>
+            <button type="submit" class="gold">Save Ad</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modalBg').classList.add('open');
+      document.getElementById('btnPickPromoImg').onclick = () => document.getElementById('pImgFile').click();
+      document.getElementById('pImgFile').onchange = (e) => {
+        const file = (e.target.files || [])[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          promoPhotoDraft = String(reader.result);
+          document.getElementById('pImgPreview').innerHTML = `<img src="${esc(promoPhotoDraft)}" style="max-width:100%;max-height:140px;border-radius:8px;border:1px solid var(--gold);" />`;
+        };
+        reader.readAsDataURL(file);
+      };
+      document.getElementById('promoForm').onsubmit = (e) => {
+        e.preventDefault();
+        const title = document.getElementById('pTitle').value.trim();
+        if (!title) return;
+        promos.unshift({
+          id: 'p_' + Date.now(),
+          title,
+          tag: document.getElementById('pTag').value.trim(),
+          phone: document.getElementById('pPhone').value.trim(),
+          videoUrl: document.getElementById('pVideo').value.trim(),
+          img: promoPhotoDraft
+        });
+        savePromos();
+        promoIndex = 0;
+        renderPromos();
+        document.getElementById('modalBg').classList.remove('open');
+      };
+    }
+
+    const promoStripEl = document.getElementById('promoStrip');
+    promoStripEl.addEventListener('mouseenter', () => { promoPaused = true; });
+    promoStripEl.addEventListener('mouseleave', () => { promoPaused = false; });
+    promoStripEl.addEventListener('touchstart', () => { promoPaused = true; }, { passive: true });
+    promoStripEl.addEventListener('touchend', () => { promoPaused = false; }, { passive: true });
 
     function requireOwnerAuth() {
       if (isAdminUnlocked) return true;
@@ -757,13 +893,7 @@
 
     document.getElementById('btnAdminPromo').onclick = () => {
       if (!requireOwnerAuth()) return;
-      const title = prompt('Shop / Cement / Hardware Name:');
-      if (!title) return;
-      const tag = prompt('Short Tag (e.g., Cement Offer / Hardware):') || 'Sponsored';
-      const phone = prompt('Phone (optional):') || '';
-      promos.push({ id: 'p_' + Date.now(), title: title.trim(), tag: tag.trim(), phone: phone.trim() });
-      savePromos();
-      renderPromos();
+      openAddPromoModal();
     };
 
     document.querySelectorAll('[data-state]').forEach(btn => {
@@ -837,3 +967,4 @@
   </script>
 </body>
 </html>
+
