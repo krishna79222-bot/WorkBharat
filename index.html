@@ -160,10 +160,12 @@
 
     /* Form inside One Frame */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; }
+    .media-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
     .req-note { font-size: 12px; color: var(--gold-bright); margin-top: 6px; display: none; }
     .req-note.show { display: block; }
-    .preview-thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .preview-thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
     .preview-thumbs img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--gold); }
+    .preview-thumbs video { width: 128px; height: 74px; border-radius: 6px; border: 1px solid var(--gold); background: #000; }
 
     /* Modal */
     .modal-bg {
@@ -277,12 +279,20 @@
             <input id="fPrice" placeholder="Price (Real Estate only / ధర)" />
             <input id="fVideoUrl" placeholder="Video Link — YouTube / Drive (Optional)" />
             <input id="fVideoName" placeholder="Video Title / వీడియో పేరు" />
-            <input id="fPhotos" type="file" accept="image/*" multiple />
           </div>
+
+          <div class="media-row">
+            <button type="button" class="outline-gold" id="btnPickPhotos">+ Photos</button>
+            <button type="button" class="outline-gold" id="btnPickVideo">+ Video</button>
+            <span class="pill" id="mediaStatus">No media selected</span>
+            <input id="fPhotos" type="file" accept="image/*" multiple style="display:none;" />
+            <input id="fVideoFile" type="file" accept="video/*" style="display:none;" />
+          </div>
+
           <div class="req-note" id="tilesReqNote">
-            Tiles &amp; Granite కి వీడియో లింక్ ఉంటే మంచిది (ఆప్షనల్ — లేకపోయినా సేవ్ అవుతుంది).
+            Tiles &amp; Granite కి వీడియో ఉంటే మంచిది (ఆప్షనల్ — లేకపోయినా సేవ్ అవుతుంది).
           </div>
-          <div class="preview-thumbs" id="photoPreview"></div>
+          <div class="preview-thumbs" id="mediaPreview"></div>
           <textarea id="fNotes" rows="2" placeholder="Details / Notes (వివరాలు)" style="margin-top:8px;"></textarea>
           <div class="actions" style="margin-top:8px;">
             <button type="submit" class="gold">Save Entry</button>
@@ -321,6 +331,8 @@
     let searchText = '';
     let deferredPrompt = null;
     let photoDataUrls = [];
+    let videoPreviewUrl = '';
+    let videoFileName = '';
     let records = loadLocal();
 
     function esc(s) {
@@ -408,7 +420,10 @@
       const imgs = Array.isArray(r.Photos) && r.Photos.length
         ? `<div class="card-imgs" style="margin-bottom:10px;">${r.Photos.map(src => `<img src="${esc(src)}" alt="photo" style="width:120px;height:90px;" />`).join('')}</div>`
         : '';
-      const vid = r.VideoUrl
+      const vidFile = r.VideoBlobUrl
+        ? `<div style="margin:8px 0;"><video src="${esc(r.VideoBlobUrl)}" controls style="width:100%;max-height:240px;border-radius:8px;background:#000;"></video></div>`
+        : '';
+      const vidLink = r.VideoUrl
         ? `<div style="margin:8px 0;">🎬 <a href="${esc(r.VideoUrl)}" target="_blank" rel="noopener" style="color:var(--gold-bright);font-weight:700;">${esc(r.VideoName || 'Watch Video')}</a></div>`
         : '';
       document.getElementById('modalTitle').textContent = r.Name + (r.Verified ? ' ✅' : '');
@@ -416,7 +431,8 @@
         <div class="sub" style="margin-bottom:6px;">${esc(r.Category)} • ${esc([r.Area, r.District, r.State].filter(Boolean).join(', '))}</div>
         ${r.Price ? `<div style="margin-bottom:8px;"><span class="pill">${esc(r.Price)}</span></div>` : ''}
         ${imgs}
-        ${vid}
+        ${vidFile}
+        ${vidLink}
         ${r.Notes ? `<div style="margin:8px 0;font-size:13.5px;">${esc(r.Notes)}</div>` : ''}
         <div class="actions" style="margin-top:12px;">
           ${pDigits ? `<a class="btn gold" href="tel:${esc(pDigits)}">📞 Call Now</a>` : ''}
@@ -477,7 +493,9 @@
       document.getElementById('fVideoName').value = r.VideoName || '';
       document.getElementById('fNotes').value = r.Notes || '';
       photoDataUrls = Array.isArray(r.Photos) ? r.Photos.slice() : [];
-      renderPreviews();
+      videoPreviewUrl = r.VideoBlobUrl || '';
+      videoFileName = r.VideoFileName || '';
+      renderMediaPreview();
       updateTilesRequirement();
       document.getElementById('formFrame').scrollIntoView({ behavior: 'smooth' });
     };
@@ -506,10 +524,19 @@
       openOwnerModal();
     };
 
-    function renderPreviews() {
-      document.getElementById('photoPreview').innerHTML = photoDataUrls
-        .map(src => `<img src="${esc(src)}" alt="preview" />`).join('');
+    function renderMediaPreview() {
+      const imgHtml = photoDataUrls.map(src => `<img src="${esc(src)}" alt="preview" />`).join('');
+      const vidHtml = videoPreviewUrl ? `<video src="${esc(videoPreviewUrl)}" controls muted></video>` : '';
+      document.getElementById('mediaPreview').innerHTML = imgHtml + vidHtml;
+
+      const parts = [];
+      if (photoDataUrls.length) parts.push(`${photoDataUrls.length} photo(s)`);
+      if (videoFileName) parts.push(`video: ${videoFileName}`);
+      document.getElementById('mediaStatus').textContent = parts.length ? parts.join(' • ') : 'No media selected';
     }
+
+    document.getElementById('btnPickPhotos').onclick = () => document.getElementById('fPhotos').click();
+    document.getElementById('btnPickVideo').onclick = () => document.getElementById('fVideoFile').click();
 
     document.getElementById('fPhotos').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []).slice(0, 4);
@@ -522,7 +549,18 @@
         });
         photoDataUrls.push(String(dataUrl));
       }
-      renderPreviews();
+      renderMediaPreview();
+    });
+
+    document.getElementById('fVideoFile').addEventListener('change', (e) => {
+      const file = (e.target.files || [])[0];
+      if (!file) return;
+      videoPreviewUrl = URL.createObjectURL(file);
+      videoFileName = file.name;
+      if (!document.getElementById('fVideoName').value.trim()) {
+        document.getElementById('fVideoName').value = file.name;
+      }
+      renderMediaPreview();
     });
 
     document.getElementById('fCategory').addEventListener('change', updateTilesRequirement);
@@ -543,6 +581,8 @@
         Phone: document.getElementById('fPhone').value.trim(),
         Price: document.getElementById('fPrice').value.trim(),
         VideoUrl: videoUrl,
+        VideoBlobUrl: videoPreviewUrl,
+        VideoFileName: videoFileName,
         VideoName: document.getElementById('fVideoName').value.trim(),
         Photos: photoDataUrls.slice(),
         Notes: document.getElementById('fNotes').value.trim(),
@@ -565,7 +605,9 @@
       e.target.reset();
       document.getElementById('editId').value = '';
       photoDataUrls = [];
-      renderPreviews();
+      videoPreviewUrl = '';
+      videoFileName = '';
+      renderMediaPreview();
       updateTilesRequirement();
     });
 
@@ -649,7 +691,9 @@
       document.getElementById('entryForm').reset();
       document.getElementById('editId').value = '';
       photoDataUrls = [];
-      renderPreviews();
+      videoPreviewUrl = '';
+      videoFileName = '';
+      renderMediaPreview();
       updateTilesRequirement();
     };
     document.getElementById('btnRefresh').onclick = () => fetchSheetSync();
