@@ -268,12 +268,12 @@
             <input id="fPhone" placeholder="Phone / ఫోన్ *" required />
             <input id="fPassword" type="password" placeholder="Edit Password / పాస్‌వర్డ్ *" required />
             <input id="fPrice" placeholder="Price (Real Estate only / ధర)" />
-            <input id="fVideoUrl" placeholder="Video Link (YouTube/Drive) *" />
+            <input id="fVideoUrl" placeholder="Video Link — YouTube / Drive (Optional)" />
             <input id="fVideoName" placeholder="Video Title / వీడియో పేరు" />
             <input id="fPhotos" type="file" accept="image/*" multiple />
           </div>
           <div class="req-note" id="tilesReqNote">
-            * Tiles &amp; Granite వర్కర్లకు వీడియో లింక్ తప్పనిసరి (Video link required).
+            Tiles &amp; Granite కి వీడియో లింక్ ఉంటే మంచిది (ఆప్షనల్ — లేకపోయినా సేవ్ అవుతుంది).
           </div>
           <div class="preview-thumbs" id="photoPreview"></div>
           <textarea id="fNotes" rows="2" placeholder="Details / Notes (వివరాలు)" style="margin-top:8px;"></textarea>
@@ -356,7 +356,7 @@
       const vid = document.getElementById('fVideoUrl');
       const note = document.getElementById('tilesReqNote');
       const isTiles = cat === 'Tiles & Granite';
-      vid.required = isTiles;
+      vid.required = false;
       note.classList.toggle('show', isTiles);
     }
 
@@ -490,10 +490,6 @@
       e.preventDefault();
       const cat = document.getElementById('fCategory').value;
       const videoUrl = document.getElementById('fVideoUrl').value.trim();
-      if (cat === 'Tiles & Granite' && !videoUrl) {
-        alert('Tiles & Granite కి వీడియో లింక్ తప్పనిసరి.');
-        return;
-      }
       const editId = document.getElementById('editId').value;
       const passRaw = document.getElementById('fPassword').value;
       const item = {
