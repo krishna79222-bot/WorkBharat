@@ -80,6 +80,35 @@
       background: var(--panel); color: var(--gold-bright);
     }
 
+    /* Top Promotional Ads Strip (~2 inches height, fixed grid, no horizontal scroll) */
+    .promo-strip {
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      min-height: 76px;
+    }
+    .promo-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .promo-title { font-size: 12.5px; font-weight: 800; color: var(--gold-bright); }
+    .promo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 7px;
+    }
+    .promo-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .promo-name { font-size: 13px; font-weight: 800; color: var(--gold-bright); }
+    .promo-sub { font-size: 11px; color: var(--muted); }
+
     /* Compact Mobile-Friendly Action Buttons */
     .actions {
       display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
@@ -158,7 +187,7 @@
     }
     .re-box.open { display: block; }
 
-    /* Form inside One Frame */
+    /* Form inside One Frame (Admin-locked by default) */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; }
     .media-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
     .req-note { font-size: 12px; color: var(--gold-bright); margin-top: 6px; display: none; }
@@ -210,6 +239,15 @@
       </div>
     </div>
 
+    <!-- Top Promotional Ads Strip (Fixed Grid, Admin Controlled) -->
+    <div class="promo-strip" id="promoStrip">
+      <div class="promo-head">
+        <div class="promo-title">Promotions / ప్రమోషన్స్ (Cement • Hardware • Sponsors)</div>
+        <button class="outline-gold" id="btnAdminPromo" style="padding:4px 8px;font-size:11px;">+ Add Ad (Admin)</button>
+      </div>
+      <div class="promo-grid" id="promoGrid"></div>
+    </div>
+
     <!-- Separate Real Estate Section (Photos + Details) -->
     <div class="re-box" id="realEstateSection">
       <div class="frame-head">
@@ -223,7 +261,7 @@
     <div class="one-frame">
       <div class="frame-head">
         <div class="frame-title">All Workers in One Frame — అన్ని వర్కర్లు ఒకే ఫ్రేమ్‌లో</div>
-        <button class="gold" id="btnJumpForm">+ Add / Edit (Password)</button>
+        <button class="gold" id="btnJumpForm">Admin Add / Edit</button>
       </div>
 
       <div class="filter-row">
@@ -258,10 +296,10 @@
 
       <div class="grid" id="workersGrid" style="margin-bottom:14px;"></div>
 
-      <!-- Unified Registration & Password Edit Form inside the Same Frame -->
-      <div id="formFrame" style="border-top:1px solid var(--border);padding-top:12px;">
+      <!-- Unified Registration & Password Edit Form (Hidden for public; Admin-only) -->
+      <div id="formFrame" style="border-top:1px solid var(--border);padding-top:12px;display:none;">
         <div class="frame-title" style="font-size:14.5px;margin-bottom:8px;">
-          Register / Edit with Password (నమోదు / పాస్‌వర్డ్‌తో ఎడిట్)
+          Admin Register / Edit (అడ్మిన్ నమోదు / ఎడిట్)
         </div>
         <form id="entryForm">
           <input type="hidden" id="editId" />
@@ -316,6 +354,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwXTPJ5-HNfEbR6lb0wX8UjBBh4-NvUtjHDeqhmrwZDKfJtb7LKSYL-32zUGXY2kTwn/exec';
     const STORAGE_KEY = 'workbharat_gold_v1';
+    const PROMO_KEY = 'workbharat_promos_v1';
     const THEME_KEY = 'workbharat_gold_theme';
     const OWNER_PASS = '2026';
 
@@ -329,11 +368,13 @@
     let activeState = 'ALL';
     let activeDistrict = 'ALL';
     let searchText = '';
+    let isAdminUnlocked = false;
     let deferredPrompt = null;
     let photoDataUrls = [];
     let videoPreviewUrl = '';
     let videoFileName = '';
     let records = loadLocal();
+    let promos = loadPromos();
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({
@@ -360,6 +401,58 @@
     }
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+    function loadPromos() {
+      try {
+        const d = JSON.parse(localStorage.getItem(PROMO_KEY) || 'null');
+        if (Array.isArray(d) && d.length) return d;
+      } catch (_) {}
+      return [
+        { id: 'p1', title: 'Krishna Tiles & Granite', tag: 'Ad • Boduppal', phone: '' },
+        { id: 'p2', title: 'Cement & Hardware Slot', tag: 'Sponsor Spot', phone: '' }
+      ];
+    }
+    function savePromos() {
+      localStorage.setItem(PROMO_KEY, JSON.stringify(promos));
+    }
+
+    function renderPromos() {
+      const grid = document.getElementById('promoGrid');
+      grid.innerHTML = promos.map(p => {
+        const dig = cleanPhone(p.phone);
+        return `
+          <div class="promo-card">
+            <div>
+              <div class="promo-name">${esc(p.title)}</div>
+              <div class="promo-sub">${esc(p.tag || 'Sponsored')}</div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              ${dig ? `<a class="btn gold" style="padding:4px 7px;font-size:11px;" href="tel:${esc(dig)}">Call</a>` : ''}
+              ${isAdminUnlocked ? `<button onclick="removePromo('${esc(p.id)}')" style="padding:4px 7px;font-size:11px;">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.removePromo = function (id) {
+      if (!isAdminUnlocked) return;
+      promos = promos.filter(x => x.id !== id);
+      savePromos();
+      renderPromos();
+    };
+
+    function requireOwnerAuth() {
+      if (isAdminUnlocked) return true;
+      const p = prompt('Owner / Admin Password:');
+      if (p !== OWNER_PASS) {
+        alert('Wrong Owner Password');
+        return false;
+      }
+      isAdminUnlocked = true;
+      document.getElementById('formFrame').style.display = 'block';
+      renderPromos();
+      return true;
     }
 
     function renderChips() {
@@ -404,7 +497,7 @@
             ${pDigits ? `<a class="btn gold" href="tel:${esc(pDigits)}">📞 Call</a>` : ''}
             ${waLink ? `<a class="btn wa" href="${esc(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
             <button onclick="openProfile('${esc(r.id)}')">Profile</button>
-            <button onclick="editWithPassword('${esc(r.id)}')">Edit</button>
+            ${showPassHint ? `<button onclick="editWithPassword('${esc(r.id)}')">Edit</button>` : ''}
             ${showPassHint ? `<button onclick="deleteWithPassword('${esc(r.id)}')">Delete</button>` : ''}
             ${showPassHint ? `<button onclick="toggleVerify('${esc(r.id)}')">${r.Verified ? 'Unverify' : 'Verify'}</button>` : ''}
           </div>
@@ -437,8 +530,7 @@
         <div class="actions" style="margin-top:12px;">
           ${pDigits ? `<a class="btn gold" href="tel:${esc(pDigits)}">📞 Call Now</a>` : ''}
           ${waLink ? `<a class="btn wa" href="${esc(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-          <button onclick="editWithPassword('${esc(r.id)}')">Edit (Password)</button>
-          <button onclick="deleteWithPassword('${esc(r.id)}')">Delete</button>
+          ${isAdminUnlocked ? `<button onclick="editWithPassword('${esc(r.id)}')">Edit</button><button onclick="deleteWithPassword('${esc(r.id)}')">Delete</button>` : ''}
         </div>
       `;
       document.getElementById('modalBg').classList.add('open');
@@ -459,27 +551,23 @@
 
       const wGrid = document.getElementById('workersGrid');
       wGrid.innerHTML = filtered.length
-        ? filtered.map(r => renderCard(r, false)).join('')
-        : `<div class="card sub">No entries yet. Add below in One Frame.</div>`;
+        ? filtered.map(r => renderCard(r, isAdminUnlocked)).join('')
+        : `<div class="card sub">No entries yet.</div>`;
 
       const reList = records.filter(r => r.Category === 'Real Estate');
       const reGrid = document.getElementById('realEstateGrid');
       reGrid.innerHTML = reList.length
-        ? reList.map(r => renderCard(r, false)).join('')
-        : `<div class="card sub">No Real Estate listings yet. Select "Real Estate" in the form below to add photos &amp; details.</div>`;
+        ? reList.map(r => renderCard(r, isAdminUnlocked)).join('')
+        : `<div class="card sub">No Real Estate listings yet.</div>`;
 
       document.getElementById('statTotal').textContent = 'Total: ' + records.length;
       document.getElementById('statRE').textContent = 'Real Estate: ' + reList.length;
     }
 
     window.editWithPassword = function (id) {
+      if (!requireOwnerAuth()) return;
       const r = records.find(x => x.id === id);
       if (!r) return;
-      const pass = prompt('Enter Edit Password / పాస్‌వర్డ్ ఎంటర్ చేయండి:');
-      if (!pass || (pass !== OWNER_PASS && hashPass(pass) !== r.PassHash)) {
-        alert('Wrong password / తప్పు పాస్‌వర్డ్');
-        return;
-      }
       document.getElementById('modalBg').classList.remove('open');
       document.getElementById('editId').value = r.id;
       document.getElementById('fName').value = r.Name;
@@ -501,13 +589,7 @@
     };
 
     window.deleteWithPassword = async function (id) {
-      const r = records.find(x => x.id === id);
-      if (!r) return;
-      const pass = prompt('Enter Password to delete:');
-      if (!pass || (pass !== OWNER_PASS && hashPass(pass) !== r.PassHash)) {
-        alert('Wrong password');
-        return;
-      }
+      if (!requireOwnerAuth()) return;
       document.getElementById('modalBg').classList.remove('open');
       records = records.filter(x => x.id !== id);
       saveLocal();
@@ -567,6 +649,7 @@
 
     document.getElementById('entryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!requireOwnerAuth()) return;
       const cat = document.getElementById('fCategory').value;
       const videoUrl = document.getElementById('fVideoUrl').value.trim();
       const editId = document.getElementById('editId').value;
@@ -667,10 +750,21 @@
 
     function openOwnerModal() {
       const html = records.map(r => renderCard(r, true)).join('') || '<div class="sub">No records.</div>';
-      document.getElementById('modalTitle').textContent = 'Owner Review';
+      document.getElementById('modalTitle').textContent = 'Owner Review (Admin Unlocked)';
       document.getElementById('modalBody').innerHTML = html;
       document.getElementById('modalBg').classList.add('open');
     }
+
+    document.getElementById('btnAdminPromo').onclick = () => {
+      if (!requireOwnerAuth()) return;
+      const title = prompt('Shop / Cement / Hardware Name:');
+      if (!title) return;
+      const tag = prompt('Short Tag (e.g., Cement Offer / Hardware):') || 'Sponsored';
+      const phone = prompt('Phone (optional):') || '';
+      promos.push({ id: 'p_' + Date.now(), title: title.trim(), tag: tag.trim(), phone: phone.trim() });
+      savePromos();
+      renderPromos();
+    };
 
     document.querySelectorAll('[data-state]').forEach(btn => {
       btn.onclick = () => {
@@ -686,7 +780,10 @@
       document.getElementById('realEstateSection').scrollIntoView({ behavior: 'smooth' });
     };
     document.getElementById('btnCloseRE').onclick = () => document.getElementById('realEstateSection').classList.remove('open');
-    document.getElementById('btnJumpForm').onclick = () => document.getElementById('formFrame').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('btnJumpForm').onclick = () => {
+      if (!requireOwnerAuth()) return;
+      document.getElementById('formFrame').scrollIntoView({ behavior: 'smooth' });
+    };
     document.getElementById('btnClearForm').onclick = () => {
       document.getElementById('entryForm').reset();
       document.getElementById('editId').value = '';
@@ -709,8 +806,7 @@
     };
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
     document.getElementById('btnOwner').onclick = () => {
-      const p = prompt('Owner Password:');
-      if (p !== OWNER_PASS) { alert('Wrong Owner Password'); return; }
+      if (!requireOwnerAuth()) return;
       openOwnerModal();
     };
     document.getElementById('btnCloseModal').onclick = () => document.getElementById('modalBg').classList.remove('open');
@@ -734,10 +830,10 @@
       });
     }
 
+    renderPromos();
     renderChips();
     renderAll();
     fetchSheetSync();
   </script>
 </body>
 </html>
-
