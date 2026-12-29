@@ -368,7 +368,6 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyQO0x-2QTkx9A1qy822i9IXbNviQITkVgGvNHxJYPkAwYGEVQOUyGwr5C-KxO-83uLXQ/exec';
-
     const STORAGE_KEY = 'workbharat_gold_v1';
     const PROMO_KEY = 'workbharat_promos_v2';
     const THEME_KEY = 'workbharat_gold_theme';
@@ -890,9 +889,8 @@
           saveLocal();
           renderAll();
         }
-        const sheetPromos = Array.isArray(data && data.promos) ? data.promos : [];
-        if (sheetPromos.length) {
-          promos = sheetPromos.map((p, idx) => ({
+        if (Array.isArray(data && data.promos)) {
+          promos = data.promos.map((p, idx) => ({
             id: String(p.id || ('sp_' + idx)),
             title: String(p.title || '').trim(),
             tag: String(p.tag || '').trim(),
@@ -901,6 +899,7 @@
             img: String(p.img || '').trim()
           })).filter(x => x.title);
           savePromos();
+          promoIndex = 0;
           renderPromos();
         }
         badge.textContent = 'Sync: Live';
@@ -998,3 +997,4 @@
   </script>
 </body>
 </html>
+
