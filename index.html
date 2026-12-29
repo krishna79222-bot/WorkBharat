@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WorkBharat — వర్క్ భారత్ | KK Creations</title>
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#ca8a04">
   <style>
     :root {
@@ -514,12 +514,13 @@
       document.getElementById('modalBg').classList.add('open');
     };
 
-    window.removePromo = function (id) {
+    window.removePromo = async function (id) {
       if (!isAdminUnlocked) return;
       promos = promos.filter(x => x.id !== id);
       savePromos();
       promoIndex = 0;
       renderPromos();
+      await syncPost('promo_delete', { id });
     };
 
     function openAddPromoModal() {
@@ -532,6 +533,7 @@
             <input id="pTag" placeholder="Short Line (e.g., All Tiles & Granite Works)" />
             <input id="pPhone" placeholder="Phone Number (Optional)" />
             <input id="pVideo" placeholder="Video Link — YouTube/Drive (Optional)" />
+            <input id="pImgUrl" placeholder="Photo Link / Image URL (Optional — cross-device)" />
             <div>
               <button type="button" class="outline-gold" id="btnPickPromoImg">+ Upload Visiting Card Photo</button>
               <input id="pImgFile" type="file" accept="image/*" style="display:none;" />
@@ -553,22 +555,25 @@
         };
         reader.readAsDataURL(file);
       };
-      document.getElementById('promoForm').onsubmit = (e) => {
+      document.getElementById('promoForm').onsubmit = async (e) => {
         e.preventDefault();
         const title = document.getElementById('pTitle').value.trim();
         if (!title) return;
-        promos.unshift({
+        const imgUrl = document.getElementById('pImgUrl').value.trim();
+        const promoItem = {
           id: 'p_' + Date.now(),
           title,
           tag: document.getElementById('pTag').value.trim(),
           phone: document.getElementById('pPhone').value.trim(),
           videoUrl: document.getElementById('pVideo').value.trim(),
-          img: promoPhotoDraft
-        });
+          img: imgUrl || promoPhotoDraft
+        };
+        promos.unshift(promoItem);
         savePromos();
         promoIndex = 0;
         renderPromos();
         document.getElementById('modalBg').classList.remove('open');
+        await syncPost('promo_add', { promo: { ...promoItem, img: imgUrl || '' } });
       };
     }
 
@@ -844,11 +849,18 @@
 
     function fetchSheetSync() {
       const badge = document.getElementById('syncBadge');
+      const refreshBtn = document.getElementById('btnRefresh');
       if (!API_URL) return;
+      if (refreshBtn) refreshBtn.textContent = 'Refreshing...';
       const cb = 'wb_sync_' + Date.now();
       const s = document.createElement('script');
       const t = setTimeout(() => { cleanup(); badge.textContent = 'Sync: Local'; }, 7000);
-      function cleanup() { clearTimeout(t); try { delete window[cb]; } catch (_) {} s.remove(); }
+      function cleanup() {
+        clearTimeout(t);
+        try { delete window[cb]; } catch (_) {}
+        s.remove();
+        if (refreshBtn) refreshBtn.textContent = 'Refresh';
+      }
       window[cb] = (data) => {
         cleanup();
         const list = Array.isArray(data && data.records) ? data.records : [];
@@ -876,6 +888,19 @@
           records = Array.from(map.values()).filter(x => x.Name);
           saveLocal();
           renderAll();
+        }
+        const sheetPromos = Array.isArray(data && data.promos) ? data.promos : [];
+        if (sheetPromos.length) {
+          promos = sheetPromos.map((p, idx) => ({
+            id: String(p.id || ('sp_' + idx)),
+            title: String(p.title || '').trim(),
+            tag: String(p.tag || '').trim(),
+            phone: String(p.phone || '').trim(),
+            videoUrl: String(p.videoUrl || '').trim(),
+            img: String(p.img || '').trim()
+          })).filter(x => x.title);
+          savePromos();
+          renderPromos();
         }
         badge.textContent = 'Sync: Live';
       };
@@ -931,8 +956,13 @@
       alert('Share link: ' + location.href);
     };
     document.getElementById('btnInstall').onclick = async () => {
-      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-      else { alert('Browser menu → "Add to Home screen" / "Install app"'); }
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice.catch(() => {});
+        deferredPrompt = null;
+      } else {
+        alert('Browser menu (⋮) → "Install app" / "Add to Home screen"');
+      }
     };
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
     document.getElementById('btnOwner').onclick = () => {
@@ -967,4 +997,3 @@
   </script>
 </body>
 </html>
-
