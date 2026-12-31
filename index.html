@@ -3,278 +3,616 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#b8872b" />
-  <title>WorkBharat — KK Creations</title>
-  <link rel="manifest" href="./manifest.json" />
+  <title>WorkBharat — వర్క్ భారత్ | KK Creations</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ca8a04">
   <style>
     :root {
-      --bg: #faf7f0;
-      --panel: #ffffff;
-      --ink: #241d12;
-      --muted: #6c5e49;
-      --border: #e5d8be;
-      --gold: #b8872b;
-      --gold-bright: #8f6211;
-      --accent: #1f6f43;
-      --danger: #b42318;
+      --bg: #0c0a06;
+      --card: #17120a;
+      --panel: #1f180d;
+      --text: #fef9ec;
+      --muted: #cbb88a;
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --gold-dark: #a16207;
+      --border: #4a3712;
+      --ink-gold: #181103;
+    }
+    body.light {
+      --bg: #fdfaf2;
+      --card: #ffffff;
+      --panel: #faf3df;
+      --text: #1c1608;
+      --muted: #6b582a;
+      --gold: #ca8a04;
+      --gold-bright: #eab308;
+      --gold-dark: #854d0e;
+      --border: #e5cf94;
+      --ink-gold: #ffffff;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding: 12px;
+      background: radial-gradient(circle at top, rgba(234, 179, 8, 0.12), transparent 45%), var(--bg);
+      color: var(--text);
+      padding: 10px;
     }
-    .app { max-width: 760px; margin: 0 auto; }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+
+    /* Header & Logo */
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel);
-      border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
       margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
-    .brand-title { font-weight: 800; font-size: 16px; color: var(--gold-bright); }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-    .status-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .badge {
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 999px;
+    .brand-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .logo-kk {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: linear-gradient(145deg, var(--gold-bright), var(--gold-dark));
+      padding: 3px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(234, 179, 8, 0.35);
+    }
+    .logo-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: linear-gradient(145deg, #facc15, #ca8a04);
+      color: #ffffff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; line-height: 1; letter-spacing: -0.5px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .logo-inner span { font-size: 19px; color: #ffffff; }
+    .logo-inner small { font-size: 7.5px; color: #ffffff; font-weight: 700; margin-top: 2px; }
+
+    h1 { margin: 0; font-size: 21px; color: var(--gold-bright); }
+    .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .pill {
+      font-size: 11.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--bg);
-      font-weight: 700;
+      background: var(--panel); color: var(--gold-bright);
     }
-    button {
+
+    /* Compact Mobile-Friendly Action Buttons */
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+    }
+    button, input, select, textarea, a.btn {
+      font: inherit;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--panel);
-      color: var(--ink);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    button, a.btn {
+      padding: 7px 10px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
-    button.primary { background: var(--gold); color: #fff; border-color: var(--gold); }
-    button.green { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    button.gold, a.btn.gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--ink-gold); border: none; }
+    button.outline-gold { border-color: var(--gold); color: var(--gold-bright); background: transparent; }
+    button.active { background: var(--gold); color: var(--ink-gold); border-color: var(--gold); }
+    a.btn.wa { background: #16a34a; color: #ffffff; border: none; }
 
-    .promo-box {
-      background: var(--panel);
+    /* One Frame Container */
+    .one-frame {
+      background: var(--card);
       border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 9px 11px;
-      margin-bottom: 10px;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
-    .promo-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 7px;
+    .frame-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px; margin-bottom: 10px;
     }
-    .promo-title { font-size: 12.5px; font-weight: 800; color: var(--gold-bright); }
-    .promo-stage {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    .promo-img {
-      width: 82px;
-      height: 82px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid var(--gold);
-      flex-shrink: 0;
-      background: var(--bg);
-    }
-    .promo-info { flex: 1; min-width: 0; }
-    .promo-name { font-size: 14px; font-weight: 800; color: var(--gold-bright); }
-    .promo-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
-    .promo-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .promo-dots { display: flex; justify-content: center; gap: 6px; margin-top: 7px; }
-    .promo-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--border); border: none; padding: 0; cursor: pointer;
-    }
-    .promo-dot.active { background: var(--gold-bright); width: 20px; border-radius: 999px; }
+    .frame-title { font-size: 16px; font-weight: 800; color: var(--gold-bright); }
 
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 7px; margin-bottom: 8px; }
+    input, select, textarea { padding: 8px 10px; font-size: 13px; width: 100%; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+    }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      padding: 11px;
     }
-    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      font-size: 13px;
-      margin-bottom: 7px;
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-name { font-weight: 800; font-size: 15px; color: var(--gold-bright); cursor: pointer; }
+    .card-name:hover { text-decoration: underline; }
+    .card-cat { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .card-imgs { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; }
+    .card-imgs img { width: 84px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0; }
+    .card-actions { display: flex; gap: 5px; margin-top: 9px; flex-wrap: wrap; }
+    .card-actions button, .card-actions a.btn { padding: 6px 9px; font-size: 11.5px; }
+
+    /* Real Estate Separate Section */
+    .re-box {
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
     }
+    .re-box.open { display: block; }
+
+    /* Form inside One Frame */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; }
+    .media-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .req-note { font-size: 12px; color: var(--gold-bright); margin-top: 6px; display: none; }
+    .req-note.show { display: block; }
+    .preview-thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+    .preview-thumbs img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--gold); }
+    .preview-thumbs video { width: 128px; height: 74px; border-radius: 6px; border: 1px solid var(--gold); background: #000; }
+
+    /* Modal */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
-      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 99;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: var(--panel); border-radius: 14px; padding: 14px;
-      width: 100%; max-width: 440px; max-height: 90vh; overflow: auto;
+      width: 100%; max-width: 640px; max-height: 86vh; overflow: auto;
+      background: var(--card); border: 1px solid var(--gold); border-radius: 14px; padding: 14px;
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="wrap">
     <div class="topbar">
-      <div>
-        <div class="brand-title">WorkBharat — KK Creations</div>
-        <div class="brand-sub">Workers &amp; Visiting Cards Directory</div>
-      </div>
-      <div class="status-row">
-        <span id="syncBadge" class="badge">Sync: Live</span>
-        <span id="countBadge" class="badge">Total: 0</span>
-        <button id="installBtn" style="display:none;" class="primary">Install</button>
-        <button id="refreshBtn">Refresh</button>
-        <button id="adminBtn">Admin Lock</button>
-      </div>
-    </div>
-
-    <div class="promo-box">
-      <div class="promo-head">
-        <div class="promo-title">Promotional Visiting Card</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="addPromoBtn" class="primary">+ Add Promo</button>
-          <button id="editPromoBtn" style="display:none;">Edit Promo</button>
-          <button id="delPromoBtn" style="display:none;" class="danger">Delete Promo</button>
+      <div class="brand-row">
+        <div class="logo-kk" aria-label="KK Creations Logo">
+          <div class="logo-inner">
+            <span>KK</span>
+            <small>Creations</small>
+          </div>
+        </div>
+        <div style="flex:1;min-width:220px;">
+          <h1>WorkBharat — వర్క్ భారత్</h1>
+          <div class="sub">by Krishna Kumar • All Workers in One Frame (తెలుగు &amp; English)</div>
+          <div class="meta-row">
+            <span class="pill" id="statTotal">Total: 0</span>
+            <span class="pill" id="statRE">Real Estate: 0</span>
+            <span class="pill" id="syncBadge">Sync: Local</span>
+          </div>
         </div>
       </div>
-      <div id="promoStage" class="promo-stage"></div>
-      <div id="promoDots" class="promo-dots"></div>
-    </div>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong>Add / Register Worker Profile</strong>
-        <button id="claimBtn" type="button">Claim My Profile</button>
+      <div class="actions">
+        <button class="gold" id="btnRealEstate">Real Estate / రియల్ ఎస్టేట్</button>
+        <button class="outline-gold" id="btnInstall">Install App</button>
+        <button class="outline-gold" id="btnShare">Share App</button>
+        <button id="btnRefresh">Refresh</button>
+        <button id="btnTheme">Light Mode</button>
+        <button id="btnOwner">Owner Review</button>
       </div>
-      <form id="workerForm" style="margin-top:8px;">
-        <input type="hidden" id="wId" />
-        <input id="wName" placeholder="Name / పేరు *" required />
-        <div class="filters" style="margin-bottom:0;">
-          <input id="wCategory" placeholder="Category (e.g. Tiles & Granite) *" required />
-          <input id="wDistrict" placeholder="District / Area (e.g. Boduppal, Hyderabad) *" required />
-        </div>
-        <div class="filters" style="margin-bottom:0;">
-          <input id="wPhone" placeholder="Phone Number *" required />
-          <input id="wVideo" placeholder="Video Link (YouTube / Drive - optional)" />
-        </div>
-        <input id="wPin" type="password" placeholder="Your Edit/Delete PIN (4+ digits) *" required />
-        <textarea id="wNotes" rows="2" placeholder="Notes / Experience"></textarea>
-        <button type="submit" class="green">Save Profile</button>
-        <button type="button" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
-      </form>
     </div>
 
-    <div class="filters">
-      <input id="searchInput" placeholder="Search Name / Category / District..." />
-      <select id="catFilter"><option value="">All Categories</option></select>
+    <!-- Separate Real Estate Section (Photos + Details) -->
+    <div class="re-box" id="realEstateSection">
+      <div class="frame-head">
+        <div class="frame-title">Real Estate — ఫోటోలు &amp; వివరాలు (Photos &amp; Details)</div>
+        <button id="btnCloseRE">Close</button>
+      </div>
+      <div class="grid" id="realEstateGrid"></div>
     </div>
 
-    <div id="recordsList"></div>
+    <!-- ALL WORKERS IN ONE FRAME -->
+    <div class="one-frame">
+      <div class="frame-head">
+        <div class="frame-title">All Workers in One Frame — అన్ని వర్కర్లు ఒకే ఫ్రేమ్‌లో</div>
+        <button class="gold" id="btnJumpForm">+ Add / Edit (Password)</button>
+      </div>
+
+      <div class="filter-row">
+        <button class="active" data-state="ALL">All States</button>
+        <button data-state="TS">తెలంగాణ (TS)</button>
+        <button data-state="AP">ఆంధ్రప్రదేశ్ (AP)</button>
+      </div>
+
+      <div class="filter-grid">
+        <select id="districtFilter">
+          <option value="ALL">All Districts (అన్ని జిల్లాలు)</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Rangareddy">Rangareddy</option>
+          <option value="Medchal-Malkajgiri">Medchal-Malkajgiri</option>
+          <option value="Jangaon">Jangaon</option>
+          <option value="Warangal">Warangal</option>
+          <option value="Yadadri Bhuvanagiri">Yadadri Bhuvanagiri</option>
+          <option value="Nalgonda">Nalgonda</option>
+          <option value="Karimnagar">Karimnagar</option>
+          <option value="Khammam">Khammam</option>
+          <option value="Kadapa (YSR)">Kadapa (YSR)</option>
+          <option value="Kurnool">Kurnool</option>
+          <option value="Guntur">Guntur</option>
+          <option value="Vijayawada / NTR">Vijayawada / NTR</option>
+          <option value="Visakhapatnam">Visakhapatnam</option>
+          <option value="Tirupati">Tirupati</option>
+        </select>
+        <input id="searchInput" placeholder="Search Name / Area / District..." />
+      </div>
+
+      <div class="filter-row" id="categoryChips"></div>
+
+      <div class="grid" id="workersGrid" style="margin-bottom:14px;"></div>
+
+      <!-- Unified Registration & Password Edit Form inside the Same Frame -->
+      <div id="formFrame" style="border-top:1px solid var(--border);padding-top:12px;">
+        <div class="frame-title" style="font-size:14.5px;margin-bottom:8px;">
+          Register / Edit with Password (నమోదు / పాస్‌వర్డ్‌తో ఎడిట్)
+        </div>
+        <form id="entryForm">
+          <input type="hidden" id="editId" />
+          <div class="form-grid">
+            <input id="fName" placeholder="Name / పేరు *" required />
+            <select id="fCategory" required></select>
+            <select id="fState">
+              <option value="TS">తెలంగాణ (TS)</option>
+              <option value="AP">ఆంధ్రప్రదేశ్ (AP)</option>
+            </select>
+            <input id="fDistrict" placeholder="District / జిల్లా *" required />
+            <input id="fArea" placeholder="Area / ఏరియా" />
+            <input id="fPhone" placeholder="Phone / ఫోన్ *" required />
+            <input id="fPassword" type="password" placeholder="Edit Password / పాస్‌వర్డ్ *" required />
+            <input id="fPrice" placeholder="Price (Real Estate only / ధర)" />
+            <input id="fVideoUrl" placeholder="Video Link — YouTube / Drive (Optional)" />
+            <input id="fVideoName" placeholder="Video Title / వీడియో పేరు" />
+          </div>
+
+          <div class="media-row">
+            <button type="button" class="outline-gold" id="btnPickPhotos">+ Photos</button>
+            <button type="button" class="outline-gold" id="btnPickVideo">+ Video</button>
+            <span class="pill" id="mediaStatus">No media selected</span>
+            <input id="fPhotos" type="file" accept="image/*" multiple style="display:none;" />
+            <input id="fVideoFile" type="file" accept="video/*" style="display:none;" />
+          </div>
+
+          <div class="req-note" id="tilesReqNote">
+            Tiles &amp; Granite కి వీడియో ఉంటే మంచిది (ఆప్షనల్ — లేకపోయినా సేవ్ అవుతుంది).
+          </div>
+          <div class="preview-thumbs" id="mediaPreview"></div>
+          <textarea id="fNotes" rows="2" placeholder="Details / Notes (వివరాలు)" style="margin-top:8px;"></textarea>
+          <div class="actions" style="margin-top:8px;">
+            <button type="submit" class="gold">Save Entry</button>
+            <button type="button" id="btnClearForm">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
-  <div id="modalBg" class="modal-bg">
+  <div class="modal-bg" id="modalBg">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong id="promoModalTitle">Add Promotional Card</strong>
-        <button id="closeModalBtn" type="button">Close</button>
+      <div class="frame-head">
+        <div class="frame-title" id="modalTitle"></div>
+        <button id="btnCloseModal">Close</button>
       </div>
-      <form id="promoForm">
-        <input id="pTitle" placeholder="Business Title *" required />
-        <input id="pTag" placeholder="Tagline / Service" />
-        <input id="pPhone" placeholder="Phone Number" />
-        <input id="pImgUrl" placeholder="Direct Image URL (https://... or Google Drive link)" />
-        <input id="pImgFile" type="file" accept="image/*" />
-        <input id="pVideo" placeholder="Video Link (YouTube / Drive)" />
-        <button type="submit" class="primary">Save Promo</button>
-      </form>
+      <div id="modalBody"></div>
     </div>
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyQO0x-2QTkx9A1qy822i9IXbNviQITkVgGvNHxJYPkAwYGEVQOUyGwr5C-KxO-83uLXQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwXTPJ5-HNfEbR6lb0wX8UjBBh4-NvUtjHDeqhmrwZDKfJtb7LKSYL-32zUGXY2kTwn/exec';
+    const STORAGE_KEY = 'workbharat_gold_v1';
+    const THEME_KEY = 'workbharat_gold_theme';
     const OWNER_PASS = '2026';
-    const RECORDS_KEY = 'workbharat_records_v1';
-    const PROMOS_KEY = 'workbharat_promos_v2';
-    const MY_PROFILES_KEY = 'workbharat_my_profiles_v1';
 
-    let records = JSON.parse(localStorage.getItem(RECORDS_KEY) || '[]');
-    let promos = JSON.parse(localStorage.getItem(PROMOS_KEY) || '[]');
-    let promoIndex = 0;
-    let promoPhotoDraft = '';
-    let editingPromoId = null;
-    let isAdminUnlocked = false;
+    const CATEGORIES = [
+      'All', 'Tiles & Granite', 'Painter', 'Electrician', 'Plumber',
+      'Car Drivers', 'Self Drive Car', 'False Ceiling', 'Mechanic',
+      'Daily Help', 'Real Estate', 'Others'
+    ];
+
+    let activeCat = 'All';
+    let activeState = 'ALL';
+    let activeDistrict = 'ALL';
+    let searchText = '';
     let deferredPrompt = null;
+    let photoDataUrls = [];
+    let videoPreviewUrl = '';
+    let videoFileName = '';
+    let records = loadLocal();
 
-    function saveRecords() { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); }
-    function savePromos() { localStorage.setItem(PROMOS_KEY, JSON.stringify(promos)); }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
+    function cleanPhone(p) {
+      return String(p || '').replace(/\D/g, '');
+    }
+    function waUrl(p, name) {
+      const digits = cleanPhone(p);
+      if (!digits) return '';
+      const full = digits.length === 10 ? ('91' + digits) : digits;
+      return `https://wa.me/${full}?text=${encodeURIComponent('Hi ' + (name || '') + ', I found you on WorkBharat.')}`;
+    }
+    function hashPass(p) {
+      return btoa(unescape(encodeURIComponent(String(p || ''))));
+    }
+    function loadLocal() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(d) ? d : [];
+      } catch (_) { return []; }
+    }
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
 
-    function normalizeImageUrl(raw) {
-      const u = String(raw || '').trim();
-      if (!u) return '';
-      if (u.startsWith('data:image/')) return u;
-      const driveMatch = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (u.includes('drive.google.com') && driveMatch && driveMatch[1]) {
-        return `https://drive.google.com/uc?export=view&id=${driveMatch[1]}`;
+    function renderChips() {
+      const wrap = document.getElementById('categoryChips');
+      wrap.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const b = document.createElement('button');
+        b.textContent = cat;
+        if (cat === activeCat) b.classList.add('active');
+        b.onclick = () => { activeCat = cat; renderChips(); renderAll(); };
+        wrap.appendChild(b);
+      });
+
+      const sel = document.getElementById('fCategory');
+      sel.innerHTML = CATEGORIES.filter(c => c !== 'All')
+        .map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      updateTilesRequirement();
+    }
+
+    function updateTilesRequirement() {
+      const cat = document.getElementById('fCategory').value;
+      const vid = document.getElementById('fVideoUrl');
+      const note = document.getElementById('tilesReqNote');
+      const isTiles = cat === 'Tiles & Granite';
+      vid.required = false;
+      note.classList.toggle('show', isTiles);
+    }
+
+    function renderCard(r, showPassHint) {
+      const pDigits = cleanPhone(r.Phone);
+      const waLink = waUrl(r.Phone, r.Name);
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-name" onclick="openProfile('${esc(r.id)}')">${esc(r.Name)} ${r.Verified ? '✅' : ''}</div>
+              <div class="card-cat">${esc(r.Category)} • ${esc([r.Area, r.District, r.State].filter(Boolean).join(', '))}</div>
+            </div>
+            ${r.Price ? `<span class="pill">${esc(r.Price)}</span>` : ''}
+          </div>
+          <div class="card-actions">
+            ${pDigits ? `<a class="btn gold" href="tel:${esc(pDigits)}">📞 Call</a>` : ''}
+            ${waLink ? `<a class="btn wa" href="${esc(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+            <button onclick="openProfile('${esc(r.id)}')">Profile</button>
+            <button onclick="editWithPassword('${esc(r.id)}')">Edit</button>
+            ${showPassHint ? `<button onclick="deleteWithPassword('${esc(r.id)}')">Delete</button>` : ''}
+            ${showPassHint ? `<button onclick="toggleVerify('${esc(r.id)}')">${r.Verified ? 'Unverify' : 'Verify'}</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    window.openProfile = function (id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const pDigits = cleanPhone(r.Phone);
+      const waLink = waUrl(r.Phone, r.Name);
+      const imgs = Array.isArray(r.Photos) && r.Photos.length
+        ? `<div class="card-imgs" style="margin-bottom:10px;">${r.Photos.map(src => `<img src="${esc(src)}" alt="photo" style="width:120px;height:90px;" />`).join('')}</div>`
+        : '';
+      const vidFile = r.VideoBlobUrl
+        ? `<div style="margin:8px 0;"><video src="${esc(r.VideoBlobUrl)}" controls style="width:100%;max-height:240px;border-radius:8px;background:#000;"></video></div>`
+        : '';
+      const vidLink = r.VideoUrl
+        ? `<div style="margin:8px 0;">🎬 <a href="${esc(r.VideoUrl)}" target="_blank" rel="noopener" style="color:var(--gold-bright);font-weight:700;">${esc(r.VideoName || 'Watch Video')}</a></div>`
+        : '';
+      document.getElementById('modalTitle').textContent = r.Name + (r.Verified ? ' ✅' : '');
+      document.getElementById('modalBody').innerHTML = `
+        <div class="sub" style="margin-bottom:6px;">${esc(r.Category)} • ${esc([r.Area, r.District, r.State].filter(Boolean).join(', '))}</div>
+        ${r.Price ? `<div style="margin-bottom:8px;"><span class="pill">${esc(r.Price)}</span></div>` : ''}
+        ${imgs}
+        ${vidFile}
+        ${vidLink}
+        ${r.Notes ? `<div style="margin:8px 0;font-size:13.5px;">${esc(r.Notes)}</div>` : ''}
+        <div class="actions" style="margin-top:12px;">
+          ${pDigits ? `<a class="btn gold" href="tel:${esc(pDigits)}">📞 Call Now</a>` : ''}
+          ${waLink ? `<a class="btn wa" href="${esc(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          <button onclick="editWithPassword('${esc(r.id)}')">Edit (Password)</button>
+          <button onclick="deleteWithPassword('${esc(r.id)}')">Delete</button>
+        </div>
+      `;
+      document.getElementById('modalBg').classList.add('open');
+    };
+
+    function renderAll() {
+      const q = searchText.trim().toLowerCase();
+      const filtered = records.filter(r => {
+        if (activeCat !== 'All' && r.Category !== activeCat) return false;
+        if (activeState !== 'ALL' && (r.State || 'TS') !== activeState) return false;
+        if (activeDistrict !== 'ALL' && String(r.District || '').toLowerCase() !== activeDistrict.toLowerCase()) return false;
+        if (q) {
+          const hay = [r.Name, r.Category, r.District, r.Area, r.Notes].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const wGrid = document.getElementById('workersGrid');
+      wGrid.innerHTML = filtered.length
+        ? filtered.map(r => renderCard(r, false)).join('')
+        : `<div class="card sub">No entries yet. Add below in One Frame.</div>`;
+
+      const reList = records.filter(r => r.Category === 'Real Estate');
+      const reGrid = document.getElementById('realEstateGrid');
+      reGrid.innerHTML = reList.length
+        ? reList.map(r => renderCard(r, false)).join('')
+        : `<div class="card sub">No Real Estate listings yet. Select "Real Estate" in the form below to add photos &amp; details.</div>`;
+
+      document.getElementById('statTotal').textContent = 'Total: ' + records.length;
+      document.getElementById('statRE').textContent = 'Real Estate: ' + reList.length;
+    }
+
+    window.editWithPassword = function (id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const pass = prompt('Enter Edit Password / పాస్‌వర్డ్ ఎంటర్ చేయండి:');
+      if (!pass || (pass !== OWNER_PASS && hashPass(pass) !== r.PassHash)) {
+        alert('Wrong password / తప్పు పాస్‌వర్డ్');
+        return;
       }
-      if (/^https?:\/\//i.test(u)) return u;
-      return '';
+      document.getElementById('modalBg').classList.remove('open');
+      document.getElementById('editId').value = r.id;
+      document.getElementById('fName').value = r.Name;
+      document.getElementById('fCategory').value = r.Category;
+      document.getElementById('fState').value = r.State || 'TS';
+      document.getElementById('fDistrict').value = r.District || '';
+      document.getElementById('fArea').value = r.Area || '';
+      document.getElementById('fPhone').value = r.Phone || '';
+      document.getElementById('fPrice').value = r.Price || '';
+      document.getElementById('fVideoUrl').value = r.VideoUrl || '';
+      document.getElementById('fVideoName').value = r.VideoName || '';
+      document.getElementById('fNotes').value = r.Notes || '';
+      photoDataUrls = Array.isArray(r.Photos) ? r.Photos.slice() : [];
+      videoPreviewUrl = r.VideoBlobUrl || '';
+      videoFileName = r.VideoFileName || '';
+      renderMediaPreview();
+      updateTilesRequirement();
+      document.getElementById('formFrame').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.deleteWithPassword = async function (id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const pass = prompt('Enter Password to delete:');
+      if (!pass || (pass !== OWNER_PASS && hashPass(pass) !== r.PassHash)) {
+        alert('Wrong password');
+        return;
+      }
+      document.getElementById('modalBg').classList.remove('open');
+      records = records.filter(x => x.id !== id);
+      saveLocal();
+      renderAll();
+      await syncPost('delete', { id });
+    };
+
+    window.toggleVerify = function (id) {
+      const i = records.findIndex(x => x.id === id);
+      if (i < 0) return;
+      records[i].Verified = !records[i].Verified;
+      saveLocal();
+      renderAll();
+      openOwnerModal();
+    };
+
+    function renderMediaPreview() {
+      const imgHtml = photoDataUrls.map(src => `<img src="${esc(src)}" alt="preview" />`).join('');
+      const vidHtml = videoPreviewUrl ? `<video src="${esc(videoPreviewUrl)}" controls muted></video>` : '';
+      document.getElementById('mediaPreview').innerHTML = imgHtml + vidHtml;
+
+      const parts = [];
+      if (photoDataUrls.length) parts.push(`${photoDataUrls.length} photo(s)`);
+      if (videoFileName) parts.push(`video: ${videoFileName}`);
+      document.getElementById('mediaStatus').textContent = parts.length ? parts.join(' • ') : 'No media selected';
     }
 
-    function getMyProfileIds() {
-      try { return JSON.parse(localStorage.getItem(MY_PROFILES_KEY) || '[]'); }
-      catch (_) { return []; }
-    }
-    function addMyProfileId(id) {
-      const s = new Set(getMyProfileIds());
-      s.add(String(id));
-      localStorage.setItem(MY_PROFILES_KEY, JSON.stringify([...s]));
-    }
-    function canManageRecord(r) {
-      return isAdminUnlocked || getMyProfileIds().includes(String(r.id));
-    }
+    document.getElementById('btnPickPhotos').onclick = () => document.getElementById('fPhotos').click();
+    document.getElementById('btnPickVideo').onclick = () => document.getElementById('fVideoFile').click();
 
-    function simpleHash(str) {
-      let h = 0;
-      const s = String(str || '');
-      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-      return String(h);
-    }
+    document.getElementById('fPhotos').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      photoDataUrls = [];
+      for (const file of files) {
+        const dataUrl = await new Promise(res => {
+          const reader = new FileReader();
+          reader.onload = () => res(reader.result);
+          reader.readAsDataURL(file);
+        });
+        photoDataUrls.push(String(dataUrl));
+      }
+      renderMediaPreview();
+    });
+
+    document.getElementById('fVideoFile').addEventListener('change', (e) => {
+      const file = (e.target.files || [])[0];
+      if (!file) return;
+      videoPreviewUrl = URL.createObjectURL(file);
+      videoFileName = file.name;
+      if (!document.getElementById('fVideoName').value.trim()) {
+        document.getElementById('fVideoName').value = file.name;
+      }
+      renderMediaPreview();
+    });
+
+    document.getElementById('fCategory').addEventListener('change', updateTilesRequirement);
+
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cat = document.getElementById('fCategory').value;
+      const videoUrl = document.getElementById('fVideoUrl').value.trim();
+      const editId = document.getElementById('editId').value;
+      const passRaw = document.getElementById('fPassword').value;
+      const item = {
+        id: editId || ('wb_' + Date.now()),
+        Name: document.getElementById('fName').value.trim(),
+        Category: cat,
+        State: document.getElementById('fState').value,
+        District: document.getElementById('fDistrict').value.trim(),
+        Area: document.getElementById('fArea').value.trim(),
+        Phone: document.getElementById('fPhone').value.trim(),
+        Price: document.getElementById('fPrice').value.trim(),
+        VideoUrl: videoUrl,
+        VideoBlobUrl: videoPreviewUrl,
+        VideoFileName: videoFileName,
+        VideoName: document.getElementById('fVideoName').value.trim(),
+        Photos: photoDataUrls.slice(),
+        Notes: document.getElementById('fNotes').value.trim(),
+        Verified: false,
+        PassHash: hashPass(passRaw)
+      };
+
+      const idx = records.findIndex(x => x.id === item.id);
+      if (idx >= 0) {
+        item.Verified = records[idx].Verified;
+        records[idx] = item;
+        await syncPost('update', { record: item });
+      } else {
+        records.unshift(item);
+        await syncPost('add', { record: item });
+      }
+
+      saveLocal();
+      renderAll();
+      e.target.reset();
+      document.getElementById('editId').value = '';
+      photoDataUrls = [];
+      videoPreviewUrl = '';
+      videoFileName = '';
+      renderMediaPreview();
+      updateTilesRequirement();
+    });
 
     async function syncPost(action, payload) {
+      if (!API_URL) return;
       try {
         await fetch(API_URL, {
           method: 'POST',
@@ -282,331 +620,112 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, ...payload })
         });
-        document.getElementById('syncBadge').textContent = 'Sync: Live';
-      } catch (_) {
-        document.getElementById('syncBadge').textContent = 'Sync: Local';
-      }
+      } catch (_) {}
     }
 
-    function jsonpRead(url) {
-      return new Promise((resolve, reject) => {
-        const cb = 'wb_cb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
-        const script = document.createElement('script');
-        const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 9000);
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cb];
-          if (script.parentNode) script.parentNode.removeChild(script);
+    function fetchSheetSync() {
+      const badge = document.getElementById('syncBadge');
+      if (!API_URL) return;
+      const cb = 'wb_sync_' + Date.now();
+      const s = document.createElement('script');
+      const t = setTimeout(() => { cleanup(); badge.textContent = 'Sync: Local'; }, 7000);
+      function cleanup() { clearTimeout(t); try { delete window[cb]; } catch (_) {} s.remove(); }
+      window[cb] = (data) => {
+        cleanup();
+        const list = Array.isArray(data && data.records) ? data.records : [];
+        if (list.length) {
+          const map = new Map();
+          records.forEach(r => map.set(r.id, r));
+          list.forEach((item, i) => {
+            const id = String(item.id || ('sheet_' + i));
+            const prev = map.get(id) || {};
+            map.set(id, {
+              ...prev,
+              id,
+              Name: String(item.Name || prev.Name || '').trim(),
+              Category: String(item.Category || prev.Category || 'Others').trim(),
+              District: String(item.District || prev.District || '').trim(),
+              Area: String(item.Area || prev.Area || '').trim(),
+              Phone: String(item.Phone || prev.Phone || '').trim(),
+              VideoUrl: String(item.VideoUrl || prev.VideoUrl || '').trim(),
+              VideoName: String(item.VideoName || prev.VideoName || '').trim(),
+              Notes: String(item.Notes || prev.Notes || '').trim(),
+              Verified: Boolean(item.Verified === true || String(item.Verified).toLowerCase() === 'true'),
+              PassHash: String(item.PinHash || prev.PassHash || '')
+            });
+          });
+          records = Array.from(map.values()).filter(x => x.Name);
+          saveLocal();
+          renderAll();
         }
-        window[cb] = (data) => { cleanup(); resolve(data); };
-        script.src = url + (url.includes('?') ? '&' : '?') + 'action=list&t=' + Date.now() + '&callback=' + cb;
-        script.onerror = () => { cleanup(); reject(new Error('jsonp')); };
-        document.body.appendChild(script);
-      });
-    }
-
-    async function fetchSheetSync() {
-      try {
-        const data = await jsonpRead(API_URL);
-        if (Array.isArray(data && data.records) && data.records.length) {
-          records = data.records.map((r, i) => ({
-            id: String(r.id || ('r_' + i)),
-            name: String(r.Name || r.name || '').trim(),
-            category: String(r.Category || r.category || '').trim(),
-            district: String(r.District || r.district || '').trim(),
-            phone: String(r.Phone || r.phone || '').trim(),
-            videoUrl: String(r.VideoUrl || r.videoUrl || '').trim(),
-            notes: String(r.Notes || r.notes || '').trim(),
-            pinHash: String(r.PinHash || r.pinHash || '')
-          })).filter(x => x.name);
-          saveRecords();
-        }
-        if (Array.isArray(data && data.promos) && data.promos.length) {
-          promos = data.promos.map((p, idx) => ({
-            id: String(p.id || ('sp_' + idx)),
-            title: String(p.title || '').trim(),
-            tag: String(p.tag || '').trim(),
-            phone: String(p.phone || '').trim(),
-            videoUrl: String(p.videoUrl || '').trim(),
-            img: normalizeImageUrl(p.img) || String(p.img || '').trim()
-          })).filter(x => x.title);
-          savePromos();
-          promoIndex = 0;
-        }
-        document.getElementById('syncBadge').textContent = 'Sync: Live';
-        renderAll();
-      } catch (_) {
-        document.getElementById('syncBadge').textContent = 'Sync: Cached';
-        renderAll();
-      }
-    }
-
-    function renderPromos() {
-      const stage = document.getElementById('promoStage');
-      const dots = document.getElementById('promoDots');
-      const editBtn = document.getElementById('editPromoBtn');
-      const delBtn = document.getElementById('delPromoBtn');
-      if (!promos.length) {
-        stage.innerHTML = '<div class="promo-sub">No promotional card yet. Click + Add Promo.</div>';
-        dots.innerHTML = '';
-        editBtn.style.display = 'none';
-        delBtn.style.display = 'none';
-        return;
-      }
-      if (promoIndex >= promos.length) promoIndex = 0;
-      const p = promos[promoIndex];
-      const imgSrc = normalizeImageUrl(p.img);
-      editBtn.style.display = isAdminUnlocked ? 'inline-block' : 'none';
-      delBtn.style.display = isAdminUnlocked ? 'inline-block' : 'none';
-      stage.innerHTML = `
-        ${imgSrc ? `<img class="promo-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title)}" onerror="this.style.display='none'" />` : ''}
-        <div class="promo-info">
-          <div class="promo-name">${escapeHtml(p.title)}</div>
-          <div class="promo-sub">${escapeHtml(p.tag || '')} ${p.phone ? '• ' + escapeHtml(p.phone) : ''}</div>
-          <div class="promo-btns">
-            ${p.phone ? `<a href="tel:${escapeHtml(p.phone)}"><button type="button">Call</button></a>` : ''}
-            ${p.videoUrl ? `<a href="${escapeHtml(p.videoUrl)}" target="_blank" rel="noopener"><button type="button">Watch Video</button></a>` : ''}
-          </div>
-        </div>
-      `;
-      dots.innerHTML = promos.map((_, i) =>
-        `<button type="button" class="promo-dot ${i === promoIndex ? 'active' : ''}" onclick="promoIndex=${i};renderPromos();"></button>`
-      ).join('');
-    }
-
-    function renderRecords() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const cat = document.getElementById('catFilter').value;
-      const cats = [...new Set(records.map(r => r.category).filter(Boolean))];
-      const sel = document.getElementById('catFilter');
-      const prev = sel.value;
-      sel.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (cats.includes(prev)) sel.value = prev;
-
-      const list = records.filter(r => {
-        const hitQ = !q || [r.name, r.category, r.district, r.notes].join(' ').toLowerCase().includes(q);
-        const hitC = !cat || r.category === cat;
-        return hitQ && hitC;
-      });
-
-      document.getElementById('countBadge').textContent = 'Total: ' + records.length;
-      const box = document.getElementById('recordsList');
-      if (!list.length) {
-        box.innerHTML = '<div class="card">No profiles found.</div>';
-        return;
-      }
-      box.innerHTML = list.map(r => {
-        const mine = canManageRecord(r);
-        return `
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <strong>${escapeHtml(r.name)}</strong>
-                <div class="promo-sub">${escapeHtml(r.category)} • ${escapeHtml(r.district)}</div>
-                ${r.notes ? `<div class="promo-sub">${escapeHtml(r.notes)}</div>` : ''}
-              </div>
-            </div>
-            <div class="actions">
-              ${r.phone ? `<a href="tel:${escapeHtml(r.phone)}"><button type="button" class="primary">Call Now</button></a>` : ''}
-              ${r.phone ? `<a href="https://wa.me/91${r.phone.replace(/\D/g,'').slice(-10)}" target="_blank" rel="noopener"><button type="button" class="green">WhatsApp</button></a>` : ''}
-              ${r.videoUrl ? `<a href="${escapeHtml(r.videoUrl)}" target="_blank" rel="noopener"><button type="button">Watch Video</button></a>` : ''}
-              ${mine ? `<button type="button" onclick="startEdit('${escapeHtml(r.id)}')">Edit</button>` : ''}
-              ${mine ? `<button type="button" class="danger" onclick="deleteRecord('${escapeHtml(r.id)}')">Delete</button>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderAll() { renderPromos(); renderRecords(); }
-
-    window.startEdit = function(id) {
-      const r = records.find(x => String(x.id) === String(id));
-      if (!r || !canManageRecord(r)) return;
-      const pin = isAdminUnlocked ? OWNER_PASS : prompt('Enter your Edit PIN:');
-      if (!isAdminUnlocked && simpleHash(pin) !== r.pinHash && pin !== OWNER_PASS) {
-        alert('Wrong PIN');
-        return;
-      }
-      document.getElementById('wId').value = r.id;
-      document.getElementById('wName').value = r.name;
-      document.getElementById('wCategory').value = r.category;
-      document.getElementById('wDistrict').value = r.district;
-      document.getElementById('wPhone').value = r.phone;
-      document.getElementById('wVideo').value = r.videoUrl || '';
-      document.getElementById('wNotes').value = r.notes || '';
-      document.getElementById('cancelEditBtn').style.display = 'inline-block';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    window.deleteRecord = async function(id) {
-      const r = records.find(x => String(x.id) === String(id));
-      if (!r || !canManageRecord(r)) return;
-      const pin = isAdminUnlocked ? OWNER_PASS : prompt('Enter your Delete PIN:');
-      if (!isAdminUnlocked && simpleHash(pin) !== r.pinHash && pin !== OWNER_PASS) {
-        alert('Wrong PIN');
-        return;
-      }
-      records = records.filter(x => String(x.id) !== String(id));
-      saveRecords();
-      renderRecords();
-      await syncPost('delete', { id, pinHash: r.pinHash });
-    };
-
-    document.getElementById('workerForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const existingId = document.getElementById('wId').value.trim();
-      const pinVal = document.getElementById('wPin').value.trim();
-      const item = {
-        id: existingId || ('r_' + Date.now()),
-        name: document.getElementById('wName').value.trim(),
-        category: document.getElementById('wCategory').value.trim(),
-        district: document.getElementById('wDistrict').value.trim(),
-        phone: document.getElementById('wPhone').value.trim(),
-        videoUrl: document.getElementById('wVideo').value.trim(),
-        notes: document.getElementById('wNotes').value.trim(),
-        pinHash: simpleHash(pinVal)
+        badge.textContent = 'Sync: Live';
       };
-      if (existingId) {
-        records = records.map(x => String(x.id) === existingId ? { ...x, ...item } : x);
-        await syncPost('update', { record: item });
-      } else {
-        records.unshift(item);
-        addMyProfileId(item.id);
-        await syncPost('add', { record: item });
-      }
-      saveRecords();
-      e.target.reset();
-      document.getElementById('wId').value = '';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-      renderRecords();
-    };
+      s.onerror = () => { cleanup(); badge.textContent = 'Sync: Local'; };
+      s.src = `${API_URL}?action=list&callback=${cb}&t=${Date.now()}`;
+      document.body.appendChild(s);
+    }
 
-    document.getElementById('cancelEditBtn').onclick = () => {
-      document.getElementById('workerForm').reset();
-      document.getElementById('wId').value = '';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-    };
-
-    document.getElementById('claimBtn').onclick = () => {
-      const phone = prompt('Enter your registered phone number to claim your profile:');
-      if (!phone) return;
-      const pin = prompt('Enter your PIN:');
-      const found = records.filter(r => r.phone.replace(/\D/g,'').endsWith(phone.replace(/\D/g,'').slice(-10)) && r.pinHash === simpleHash(pin));
-      if (!found.length) return alert('No matching profile found.');
-      found.forEach(r => addMyProfileId(r.id));
-      renderRecords();
-      alert('Profile claimed on this device!');
-    };
-
-    document.getElementById('addPromoBtn').onclick = () => {
-      editingPromoId = null;
-      promoPhotoDraft = '';
-      document.getElementById('promoModalTitle').textContent = 'Add Promotional Card';
-      document.getElementById('promoForm').reset();
+    function openOwnerModal() {
+      const html = records.map(r => renderCard(r, true)).join('') || '<div class="sub">No records.</div>';
+      document.getElementById('modalTitle').textContent = 'Owner Review';
+      document.getElementById('modalBody').innerHTML = html;
       document.getElementById('modalBg').classList.add('open');
-    };
+    }
 
-    document.getElementById('editPromoBtn').onclick = () => {
-      if (!isAdminUnlocked || !promos.length) return;
-      const p = promos[promoIndex];
-      editingPromoId = p.id;
-      promoPhotoDraft = p.img || '';
-      document.getElementById('promoModalTitle').textContent = 'Edit Promotional Card';
-      document.getElementById('pTitle').value = p.title || '';
-      document.getElementById('pTag').value = p.tag || '';
-      document.getElementById('pPhone').value = p.phone || '';
-      document.getElementById('pImgUrl').value = (p.img && p.img.startsWith('http')) ? p.img : '';
-      document.getElementById('pVideo').value = p.videoUrl || '';
-      document.getElementById('modalBg').classList.add('open');
-    };
-
-    document.getElementById('closeModalBtn').onclick = () => {
-      editingPromoId = null;
-      document.getElementById('modalBg').classList.remove('open');
-    };
-
-    document.getElementById('pImgFile').onchange = (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { promoPhotoDraft = String(reader.result || ''); };
-      reader.readAsDataURL(file);
-    };
-
-    document.getElementById('promoForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('pTitle').value.trim();
-      if (!title) return;
-      const imgUrl = normalizeImageUrl(document.getElementById('pImgUrl').value.trim()) || document.getElementById('pImgUrl').value.trim();
-      const safeImg = imgUrl || (promoPhotoDraft && promoPhotoDraft.length < 45000 ? promoPhotoDraft : '');
-      const promoItem = {
-        id: editingPromoId || ('p_' + Date.now()),
-        title,
-        tag: document.getElementById('pTag').value.trim(),
-        phone: document.getElementById('pPhone').value.trim(),
-        videoUrl: document.getElementById('pVideo').value.trim(),
-        img: safeImg || promoPhotoDraft
+    document.querySelectorAll('[data-state]').forEach(btn => {
+      btn.onclick = () => {
+        activeState = btn.dataset.state;
+        document.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
       };
-
-      if (editingPromoId) {
-        promos = promos.map(x => String(x.id) === String(editingPromoId) ? promoItem : x);
-        savePromos();
-        renderPromos();
-        document.getElementById('modalBg').classList.remove('open');
-        await syncPost('promo_update', { promo: { ...promoItem, img: safeImg } });
-        editingPromoId = null;
-      } else {
-        promos.unshift(promoItem);
-        savePromos();
-        promoIndex = 0;
-        renderPromos();
-        document.getElementById('modalBg').classList.remove('open');
-        await syncPost('promo_add', { promo: { ...promoItem, img: safeImg } });
-      }
-    };
-
-    document.getElementById('delPromoBtn').onclick = async () => {
-      if (!isAdminUnlocked || !promos.length) return;
-      const target = promos[promoIndex];
-      promos.splice(promoIndex, 1);
-      savePromos();
-      renderPromos();
-      await syncPost('promo_delete', { id: target.id });
-    };
-
-    document.getElementById('adminBtn').onclick = () => {
-      if (isAdminUnlocked) {
-        isAdminUnlocked = false;
-        document.getElementById('adminBtn').textContent = 'Admin Lock';
-        renderAll();
-        return;
-      }
-      const p = prompt('Enter Admin Password:');
-      if (p === OWNER_PASS) {
-        isAdminUnlocked = true;
-        document.getElementById('adminBtn').textContent = 'Admin Unlocked';
-        renderAll();
-      } else {
-        alert('Invalid password');
-      }
-    };
-
-    document.getElementById('refreshBtn').onclick = fetchSheetSync;
-    document.getElementById('searchInput').oninput = renderRecords;
-    document.getElementById('catFilter').onchange = renderRecords;
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installBtn').style.display = 'inline-block';
     });
-    document.getElementById('installBtn').onclick = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById('installBtn').style.display = 'none';
+    document.getElementById('districtFilter').onchange = e => { activeDistrict = e.target.value; renderAll(); };
+    document.getElementById('searchInput').oninput = e => { searchText = e.target.value; renderAll(); };
+    document.getElementById('btnRealEstate').onclick = () => {
+      document.getElementById('realEstateSection').classList.add('open');
+      document.getElementById('realEstateSection').scrollIntoView({ behavior: 'smooth' });
+    };
+    document.getElementById('btnCloseRE').onclick = () => document.getElementById('realEstateSection').classList.remove('open');
+    document.getElementById('btnJumpForm').onclick = () => document.getElementById('formFrame').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('btnClearForm').onclick = () => {
+      document.getElementById('entryForm').reset();
+      document.getElementById('editId').value = '';
+      photoDataUrls = [];
+      videoPreviewUrl = '';
+      videoFileName = '';
+      renderMediaPreview();
+      updateTilesRequirement();
+    };
+    document.getElementById('btnRefresh').onclick = () => fetchSheetSync();
+    document.getElementById('btnShare').onclick = async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: 'WorkBharat — వర్క్ భారత్', url: location.href }); return; } catch (_) {}
+      }
+      alert('Share link: ' + location.href);
+    };
+    document.getElementById('btnInstall').onclick = async () => {
+      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+      else { alert('Browser menu → "Add to Home screen" / "Install app"'); }
+    };
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+    document.getElementById('btnOwner').onclick = () => {
+      const p = prompt('Owner Password:');
+      if (p !== OWNER_PASS) { alert('Wrong Owner Password'); return; }
+      openOwnerModal();
+    };
+    document.getElementById('btnCloseModal').onclick = () => document.getElementById('modalBg').classList.remove('open');
+    document.getElementById('modalBg').onclick = e => { if (e.target.id === 'modalBg') e.currentTarget.classList.remove('open'); };
+
+    const themeBtn = document.getElementById('btnTheme');
+    if (localStorage.getItem(THEME_KEY) === 'light') {
+      document.body.classList.add('light');
+      themeBtn.textContent = 'Dark Mode';
+    }
+    themeBtn.onclick = () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+      themeBtn.textContent = isLight ? 'Dark Mode' : 'Light Mode';
     };
 
     if ('serviceWorker' in navigator) {
@@ -615,7 +734,7 @@
       });
     }
 
-    setInterval(() => { if (promos.length > 1) { promoIndex = (promoIndex + 1) % promos.length; renderPromos(); } }, 5000);
+    renderChips();
     renderAll();
     fetchSheetSync();
   </script>
