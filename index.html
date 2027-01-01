@@ -290,7 +290,38 @@
           <button class="outline-gold" id="btnEditPromo" style="display:none;">Edit</button>
           <button id="btnDelPromo" style="display:none;">Delete</button>
         </div>
-      </div>
+      </div><!-- Krishna Tiles & Granite Works Featured Promo (Ready to Paste) -->
+<div id="krishnaFeaturedPromo" style="border:1.5px solid #d4af37;border-radius:14px;padding:12px;margin:10px 0;background:#14120c;color:#fff;">
+  <img
+    src="https://i.ibb.co/jjXScjd0/3971d772cd46c15293243481a9d28fc1.jpg"
+    alt="Krishna Tiles & Granite Works"
+    style="width:100%;max-height:360px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px;"
+  />
+  <div style="font-size:17px;font-weight:700;color:#f5d061;">Krishna Tiles &amp; Granite Works</div>
+  <div style="font-size:14px;color:#f3ead0;margin:2px 0 6px;">కృష్ణా టైల్స్ అండ్ గ్రానైట్ వర్క్స్</div>
+  <div style="font-size:12.5px;color:#d6ccb0;margin-bottom:10px;">
+    Tiles • Granite • Marble • Elevation • Staircase • Boduppal, Hyderabad
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="tel:9989958133" style="padding:8px 14px;border-radius:8px;background:#d4af37;color:#111;font-weight:700;text-decoration:none;">
+      Call: 9989958133
+    </a>
+    <a href="https://wa.me/919989958133" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;background:#1ea852;color:#fff;font-weight:700;text-decoration:none;">
+      WhatsApp
+    </a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const stage = document.getElementById("promoStage");
+    const card = document.getElementById("krishnaFeaturedPromo");
+    if (stage && card && !stage.contains(card)) {
+      stage.prepend(card);
+    }
+  })();
+</script>
+
       <div class="promo-stage" id="promoStage"></div>
       <div class="promo-dots" id="promoDots"></div>
     </div>
