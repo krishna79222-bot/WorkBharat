@@ -108,6 +108,44 @@
     button.active { background: var(--gold); color: var(--ink-gold); border-color: var(--gold); }
     a.btn.wa { background: #16a34a; color: #ffffff; border: none; }
 
+    /* Promotional Visiting Card Box (Matches Gold Theme) */
+    .promo-box {
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .promo-stage {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .promo-img {
+      width: 90px;
+      height: 90px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      flex-shrink: 0;
+      background: var(--card);
+      cursor: pointer;
+    }
+    .promo-info { flex: 1; min-width: 0; }
+    .promo-name { font-size: 15.5px; font-weight: 800; color: var(--gold-bright); }
+    .promo-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; word-break: break-word; }
+    .promo-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .promo-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .promo-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border); border: none; padding: 0; cursor: pointer;
+    }
+    .promo-dot.active { background: var(--gold-bright); width: 22px; border-radius: 999px; }
+
     /* One Frame Container */
     .one-frame {
       background: var(--card);
@@ -210,6 +248,20 @@
       </div>
     </div>
 
+    <!-- Promotional Visiting Card Section -->
+    <div class="promo-box" id="promoBox">
+      <div class="frame-head" style="margin-bottom:8px;padding-bottom:6px;">
+        <div class="frame-title" style="font-size:14.5px;">Promotional Visiting Cards — ప్రమోషన్ కార్డులు</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="gold" id="btnAddPromo">+ Add Promo</button>
+          <button class="outline-gold" id="btnEditPromo" style="display:none;">Edit</button>
+          <button id="btnDelPromo" style="display:none;">Delete</button>
+        </div>
+      </div>
+      <div class="promo-stage" id="promoStage"></div>
+      <div class="promo-dots" id="promoDots"></div>
+    </div>
+
     <!-- Separate Real Estate Section (Photos + Details) -->
     <div class="re-box" id="realEstateSection">
       <div class="frame-head">
@@ -303,6 +355,7 @@
     </div>
   </div>
 
+  <!-- General / Profile / Owner Modal -->
   <div class="modal-bg" id="modalBg">
     <div class="modal">
       <div class="frame-head">
@@ -313,9 +366,39 @@
     </div>
   </div>
 
+  <!-- Promo Add / Edit Modal -->
+  <div class="modal-bg" id="promoModalBg">
+    <div class="modal">
+      <div class="frame-head">
+        <div class="frame-title" id="promoModalTitle">Add Promotional Card</div>
+        <button id="btnClosePromoModal" type="button">Close</button>
+      </div>
+      <form id="promoForm">
+        <div class="form-grid" style="grid-template-columns:1fr;">
+          <input id="pTitle" placeholder="Business / Promo Title (పేరు) *" required />
+          <input id="pTag" placeholder="Tagline / Service (సేవ వివరాలు)" />
+          <input id="pPhone" placeholder="Phone Number (ఫోన్ నంబర్)" />
+          <input id="pImgUrl" placeholder="Direct Image URL (https://... లేదా ఖాళీగా ఉంచి ఫోటో ఎంచుకోండి)" />
+          <div class="media-row" style="margin-top:0;">
+            <button type="button" class="outline-gold" id="btnPickPromoImg">+ Upload Promo Photo</button>
+            <span class="pill" id="promoImgStatus">No photo selected</span>
+            <input id="pImgFile" type="file" accept="image/*" style="display:none;" />
+          </div>
+          <div class="preview-thumbs" id="promoImgPreview"></div>
+          <input id="pVideo" placeholder="Video Link (YouTube / Drive - Optional)" />
+        </div>
+        <div class="actions" style="margin-top:10px;">
+          <button type="submit" class="gold">Save Promo</button>
+          <button type="button" id="btnCancelPromo">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwXTPJ5-HNfEbR6lb0wX8UjBBh4-NvUtjHDeqhmrwZDKfJtb7LKSYL-32zUGXY2kTwn/exec';
     const STORAGE_KEY = 'workbharat_gold_v1';
+    const PROMO_KEY = 'workbharat_promos_v2';
     const THEME_KEY = 'workbharat_gold_theme';
     const OWNER_PASS = '2026';
 
@@ -335,6 +418,12 @@
     let videoFileName = '';
     let records = loadLocal();
 
+    // Promos state
+    let promos = loadPromos();
+    let promoIndex = 0;
+    let editingPromoId = null;
+    let promoPhotoDraft = '';
+
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -352,6 +441,10 @@
     function hashPass(p) {
       return btoa(unescape(encodeURIComponent(String(p || ''))));
     }
+    function isValidImg(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) || s.startsWith('data:image/');
+    }
     function loadLocal() {
       try {
         const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -361,6 +454,90 @@
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
+    function loadPromos() {
+      try {
+        const d = JSON.parse(localStorage.getItem(PROMO_KEY) || '[]');
+        return Array.isArray(d) ? d : [];
+      } catch (_) { return []; }
+    }
+    function savePromos() {
+      localStorage.setItem(PROMO_KEY, JSON.stringify(promos));
+    }
+
+    // Compress uploaded promo photo so it stays crisp and small enough for Google Sheets
+    function compressPromoImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 420;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPromos() {
+      const stage = document.getElementById('promoStage');
+      const dots = document.getElementById('promoDots');
+      const editBtn = document.getElementById('btnEditPromo');
+      const delBtn = document.getElementById('btnDelPromo');
+
+      if (!promos.length) {
+        stage.innerHTML = `<div class="promo-sub">No promotional card yet. "+ Add Promo" నొక్కి మీ విజిటింగ్ కార్డ్ / ఫోటో జోడించండి.</div>`;
+        dots.innerHTML = '';
+        editBtn.style.display = 'none';
+        delBtn.style.display = 'none';
+        return;
+      }
+
+      if (promoIndex >= promos.length) promoIndex = 0;
+      const p = promos[promoIndex];
+      editBtn.style.display = 'inline-flex';
+      delBtn.style.display = 'inline-flex';
+
+      const pDigits = cleanPhone(p.phone);
+      const waLink = waUrl(p.phone, p.title);
+      const imgHtml = isValidImg(p.img)
+        ? `<img class="promo-img" src="${esc(p.img)}" alt="${esc(p.title)}" onclick="previewPromoImg(${promoIndex})" onerror="this.style.display='none'" />`
+        : '';
+
+      stage.innerHTML = `
+        ${imgHtml}
+        <div class="promo-info">
+          <div class="promo-name">${esc(p.title)}</div>
+          <div class="promo-sub">${esc(p.tag)}${p.phone ? ' • ' + esc(p.phone) : ''}</div>
+          <div class="promo-btns">
+            ${pDigits ? `<a class="btn gold" href="tel:${esc(pDigits)}">📞 Call</a>` : ''}
+            ${waLink ? `<a class="btn wa" href="${esc(waLink)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+            ${p.videoUrl ? `<a class="btn outline-gold" href="${esc(p.videoUrl)}" target="_blank" rel="noopener">🎬 Video</a>` : ''}
+          </div>
+        </div>
+      `;
+
+      dots.innerHTML = promos.map((_, i) =>
+        `<button type="button" class="promo-dot ${i === promoIndex ? 'active' : ''}" onclick="promoIndex=${i};renderPromos();"></button>`
+      ).join('');
+    }
+
+    window.previewPromoImg = function (idx) {
+      const p = promos[idx];
+      if (!p || !isValidImg(p.img)) return;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalBody').innerHTML = `
+        <img src="${esc(p.img)}" alt="${esc(p.title)}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;border:1px solid var(--gold);" />
+        <div class="sub" style="margin-top:8px;">${esc(p.tag)} ${p.phone ? '• ' + esc(p.phone) : ''}</div>
+      `;
+      document.getElementById('modalBg').classList.add('open');
+    };
 
     function renderChips() {
       const wrap = document.getElementById('categoryChips');
@@ -445,6 +622,8 @@
     };
 
     function renderAll() {
+      renderPromos();
+
       const q = searchText.trim().toLowerCase();
       const filtered = records.filter(r => {
         if (activeCat !== 'All' && r.Category !== activeCat) return false;
@@ -611,6 +790,107 @@
       updateTilesRequirement();
     });
 
+    // Promo Modal Handlers
+    function updatePromoPreview() {
+      const box = document.getElementById('promoImgPreview');
+      const status = document.getElementById('promoImgStatus');
+      const urlVal = document.getElementById('pImgUrl').value.trim();
+      const src = isValidImg(urlVal) ? urlVal : promoPhotoDraft;
+      if (isValidImg(src)) {
+        box.innerHTML = `<img src="${esc(src)}" alt="promo preview" style="width:90px;height:90px;" />`;
+        status.textContent = isValidImg(urlVal) ? 'URL image ready' : 'Photo ready';
+      } else {
+        box.innerHTML = '';
+        status.textContent = 'No photo selected';
+      }
+    }
+
+    document.getElementById('btnAddPromo').onclick = () => {
+      editingPromoId = null;
+      promoPhotoDraft = '';
+      document.getElementById('promoModalTitle').textContent = 'Add Promotional Card';
+      document.getElementById('promoForm').reset();
+      updatePromoPreview();
+      document.getElementById('promoModalBg').classList.add('open');
+    };
+
+    document.getElementById('btnEditPromo').onclick = () => {
+      if (!promos.length) return;
+      const p = prompt('Owner Password to edit promo:');
+      if (p !== OWNER_PASS) { alert('Wrong Owner Password'); return; }
+      const item = promos[promoIndex];
+      editingPromoId = item.id;
+      promoPhotoDraft = item.img || '';
+      document.getElementById('promoModalTitle').textContent = 'Edit Promotional Card';
+      document.getElementById('pTitle').value = item.title || '';
+      document.getElementById('pTag').value = item.tag || '';
+      document.getElementById('pPhone').value = item.phone || '';
+      document.getElementById('pImgUrl').value = /^https?:\/\//i.test(item.img || '') ? item.img : '';
+      document.getElementById('pVideo').value = item.videoUrl || '';
+      updatePromoPreview();
+      document.getElementById('promoModalBg').classList.add('open');
+    };
+
+    document.getElementById('btnDelPromo').onclick = async () => {
+      if (!promos.length) return;
+      const p = prompt('Owner Password to delete promo:');
+      if (p !== OWNER_PASS) { alert('Wrong Owner Password'); return; }
+      if (!confirm('Delete this promotional card?')) return;
+      const target = promos[promoIndex];
+      promos.splice(promoIndex, 1);
+      if (promoIndex >= promos.length) promoIndex = 0;
+      savePromos();
+      renderPromos();
+      await syncPost('promo_delete', { id: target.id });
+    };
+
+    document.getElementById('btnClosePromoModal').onclick =
+    document.getElementById('btnCancelPromo').onclick = () => {
+      editingPromoId = null;
+      document.getElementById('promoModalBg').classList.remove('open');
+    };
+
+    document.getElementById('btnPickPromoImg').onclick = () => document.getElementById('pImgFile').click();
+    document.getElementById('pImgUrl').addEventListener('input', updatePromoPreview);
+    document.getElementById('pImgFile').addEventListener('change', async (e) => {
+      const f = (e.target.files || [])[0];
+      if (!f) return;
+      promoPhotoDraft = await compressPromoImage(f);
+      updatePromoPreview();
+    });
+
+    document.getElementById('promoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('pTitle').value.trim();
+      if (!title) return;
+      const url = document.getElementById('pImgUrl').value.trim();
+      const safeImg = isValidImg(url) ? url : (promoPhotoDraft && promoPhotoDraft.length < 48000 ? promoPhotoDraft : '');
+      const promoItem = {
+        id: editingPromoId || ('p_' + Date.now()),
+        title,
+        tag: document.getElementById('pTag').value.trim(),
+        phone: document.getElementById('pPhone').value.trim(),
+        videoUrl: document.getElementById('pVideo').value.trim(),
+        img: safeImg
+      };
+
+      if (editingPromoId) {
+        promos = promos.map(x => String(x.id) === String(editingPromoId) ? promoItem : x);
+        savePromos();
+        renderPromos();
+        document.getElementById('promoModalBg').classList.remove('open');
+        await syncPost('promo_update', { promo: promoItem });
+        editingPromoId = null;
+      } else {
+        promos.unshift(promoItem);
+        promoIndex = 0;
+        savePromos();
+        renderPromos();
+        document.getElementById('promoModalBg').classList.remove('open');
+        await syncPost('promo_add', { promo: promoItem });
+      }
+    });
+
     async function syncPost(action, payload) {
       if (!API_URL) return;
       try {
@@ -656,8 +936,24 @@
           });
           records = Array.from(map.values()).filter(x => x.Name);
           saveLocal();
-          renderAll();
         }
+        // Sync Promotional Visiting Cards from Google Sheets
+        if (Array.isArray(data && data.promos)) {
+          const remotePromos = data.promos.map((p, i) => ({
+            id: String(p.id || ('sp_' + i)),
+            title: String(p.title || '').trim(),
+            tag: String(p.tag || '').trim(),
+            phone: String(p.phone || '').trim(),
+            videoUrl: String(p.videoUrl || '').trim(),
+            img: String(p.img || '').trim()
+          })).filter(x => x.title);
+          if (remotePromos.length) {
+            promos = remotePromos;
+            savePromos();
+            if (promoIndex >= promos.length) promoIndex = 0;
+          }
+        }
+        renderAll();
         badge.textContent = 'Sync: Live';
       };
       s.onerror = () => { cleanup(); badge.textContent = 'Sync: Local'; };
@@ -715,6 +1011,7 @@
     };
     document.getElementById('btnCloseModal').onclick = () => document.getElementById('modalBg').classList.remove('open');
     document.getElementById('modalBg').onclick = e => { if (e.target.id === 'modalBg') e.currentTarget.classList.remove('open'); };
+    document.getElementById('promoModalBg').onclick = e => { if (e.target.id === 'promoModalBg') e.currentTarget.classList.remove('open'); };
 
     const themeBtn = document.getElementById('btnTheme');
     if (localStorage.getItem(THEME_KEY) === 'light') {
@@ -733,6 +1030,13 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
+    setInterval(() => {
+      if (promos.length > 1) {
+        promoIndex = (promoIndex + 1) % promos.length;
+        renderPromos();
+      }
+    }, 5000);
 
     renderChips();
     renderAll();
