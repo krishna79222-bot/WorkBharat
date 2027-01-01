@@ -291,37 +291,87 @@
           <button id="btnDelPromo" style="display:none;">Delete</button>
         </div>
       </div><!-- Krishna Tiles & Granite Works Featured Promo (Ready to Paste) -->
-<div id="krishnaFeaturedPromo" style="border:1.5px solid #d4af37;border-radius:14px;padding:12px;margin:10px 0;background:#14120c;color:#fff;">
-  <img
-    src="./krishna.tiles..png"
+<div id="promoCarousel" style="position:relative;overflow:hidden;border-radius:14px;">
+  <div id="promoTrack" style="display:flex;transition:transform 0.4s ease;width:100%;">
 
-    alt="Krishna Tiles & Granite Works"
-    style="width:100%;max-height:360px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px;"
-  />
-  <div style="font-size:17px;font-weight:700;color:#f5d061;">Krishna Tiles &amp; Granite Works</div>
-  <div style="font-size:14px;color:#f3ead0;margin:2px 0 6px;">కృష్ణా టైల్స్ అండ్ గ్రానైట్ వర్క్స్</div>
-  <div style="font-size:12.5px;color:#d6ccb0;margin-bottom:10px;">
-    Tiles • Granite • Marble • Elevation • Staircase • Boduppal, Hyderabad
+    <!-- SLIDE 1: Krishna Tiles & Granite Works -->
+    <div class="promo-slide" style="min-width:100%;box-sizing:border-box;border:1.5px solid #d4af37;border-radius:14px;padding:12px;background:#111;color:#fff;">
+      <img
+        src="./krishna.tiles..png?v=34"
+        alt="Krishna Tiles & Granite Works"
+        onerror="this.style.display='none';"
+        style="width:100%;max-height:380px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px;"
+      />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="tel:9989958133" style="padding:8px 14px;border-radius:8px;background:#e5b80b;color:#111;font-weight:700;text-decoration:none;">
+          Call: 9989958133
+        </a>
+        <a href="https://wa.me/919989958133" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none;">
+          WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: WorkBharat Any Promotion (ఫోటో లేకుండా) -->
+    <div class="promo-slide" style="min-width:100%;box-sizing:border-box;border:1.5px solid #d4af37;border-radius:14px;padding:18px;background:linear-gradient(135deg,#18181b,#27272a);color:#fff;">
+      <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#e5b80b;color:#111;font-size:12px;font-weight:700;margin-bottom:10px;">
+        WORKBHARAT • ANY PROMOTION
+      </div>
+      <div style="font-size:20px;font-weight:800;color:#facc15;margin-bottom:4px;">
+        All Workers in One Frame
+      </div>
+      <div style="font-size:14px;color:#e4e4e7;margin-bottom:12px;">
+        అన్ని వర్కర్లు ఒకే ఫ్రేమ్‌లో • మీ బిజినెస్ / షాప్ / సర్వీస్ ప్రమోషన్ ఇక్కడ పెట్టండి
+      </div>
+      <div style="font-size:13px;color:#d4d4d8;line-height:1.6;margin-bottom:14px;">
+        • Tiles & Granite • Plumbing • Electrical • Painting • Hardware • Real Estate
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <a href="tel:8328618940" style="padding:9px 14px;border-radius:8px;background:#e5b80b;color:#111;font-weight:700;text-decoration:none;">
+          Call / Booking: 8328618940
+        </a>
+        <a href="https://wa.me/918328618940?text=Hi%20WorkBharat%2C%20I%20want%20to%20add%20a%20promotion%20card." target="_blank" rel="noopener" style="padding:9px 14px;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none;">
+          WhatsApp for Promo
+        </a>
+      </div>
+    </div>
+
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a href="tel:9989958133" style="padding:8px 14px;border-radius:8px;background:#d4af37;color:#111;font-weight:700;text-decoration:none;">
-      Call: 9989958133
-    </a>
-    <a href="https://wa.me/919989958133" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;background:#1ea852;color:#fff;font-weight:700;text-decoration:none;">
-      WhatsApp
-    </a>
+
+  <!-- Dots -->
+  <div id="promoDots" style="display:flex;justify-content:center;gap:8px;margin-top:10px;">
+    <button type="button" onclick="goPromoSlide(0)" style="width:10px;height:10px;border-radius:50%;border:none;background:#e5b80b;cursor:pointer;"></button>
+    <button type="button" onclick="goPromoSlide(1)" style="width:10px;height:10px;border-radius:50%;border:none;background:#a1a1aa;cursor:pointer;"></button>
   </div>
 </div>
 
 <script>
-  (function () {
-    const stage = document.getElementById("promoStage");
-    const card = document.getElementById("krishnaFeaturedPromo");
-    if (stage && card && !stage.contains(card)) {
-      stage.prepend(card);
-    }
-  })();
+(function () {
+  let promoIndex = 0;
+  const track = document.getElementById('promoTrack');
+  const dots = document.querySelectorAll('#promoDots button');
+  if (!track) return;
+
+  window.goPromoSlide = function (idx) {
+    const total = track.children.length;
+    promoIndex = (idx + total) % total;
+    track.style.transform = `translateX(-${promoIndex * 100}%)`;
+    dots.forEach((d, i) => {
+      d.style.background = i === promoIndex ? '#e5b80b' : '#a1a1aa';
+    });
+  };
+
+  let startX = 0;
+  track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener('touchend', e => {
+    const diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) goPromoSlide(promoIndex + (diff > 0 ? 1 : -1));
+  }, { passive: true });
+
+  setInterval(() => goPromoSlide(promoIndex + 1), 5000);
+})();
 </script>
+
 
       <div class="promo-stage" id="promoStage"></div>
       <div class="promo-dots" id="promoDots"></div>
